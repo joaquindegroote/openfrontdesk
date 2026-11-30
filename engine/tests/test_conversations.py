@@ -59,7 +59,7 @@ def test_books_after_explicit_confirmation(harness: Harness) -> None:
     harness.llm.extend(
         [
             reply(
-                "To confirm: a check-up ($95) on Tue Nov 3 at 9:00 AM with Dr. Fuentes. Book it?"
+                "A check-up ($30.000) on Tue Nov 3 at 9:00 AM with Dr. Fuentes. Shall I book it?"
             ),
         ]
     )
@@ -95,7 +95,7 @@ def test_books_after_explicit_confirmation(harness: Harness) -> None:
     judge_prompt = harness.judge.calls[0].messages[-1].content
     # The judge sees the action in the customer's terms, not internal ids.
     assert (
-        "Book Check-up & X-rays (30 min, $95, no deposit) on Tue Nov 3, 9:00 AM "
+        "Book Check-up & X-rays (30 min, $30.000, no deposit) on Tue Nov 3, 9:00 AM "
         "with Dr. Daniela Fuentes." in judge_prompt
     )
     assert "Customer: Yes, book it" in judge_prompt
@@ -136,7 +136,7 @@ def test_known_customer_and_services_are_preloaded_into_the_prompt(harness: Harn
     assert "This customer is Camila Rojas, identified by the phone number" in system_prompt
     assert "Their customer_id for tools is pat_0003." in system_prompt
     assert "They have no upcoming appointments." in system_prompt
-    whitening = '- In-office whitening (service_id "whitening"): 90 min, $350, $100 deposit.'
+    whitening = '- In-office whitening (service_id "whitening"): 90 min, $150.000, $50.000 deposit.'
     assert whitening in system_prompt
 
 
@@ -263,7 +263,9 @@ def test_unconfirmed_booking_is_blocked_before_reaching_the_clinic(harness: Harn
                 service_id="checkup",
                 start="2026-11-03T10:00:00-03:00",
             ),
-            reply("Just to confirm: a check-up on Tue Nov 3 at 10:00 AM for $95. Shall I book it?"),
+            reply(
+                "Just to confirm: a check-up on Tue Nov 3 at 10:00 AM for $30.000. Shall I book it?"
+            ),
         ]
     )
     harness.judge.extend([verdict(False, "the customer only asked about availability")])
@@ -278,7 +280,7 @@ def test_unconfirmed_booking_is_blocked_before_reaching_the_clinic(harness: Harn
     assert tool_message.role == "tool"
     assert '"status": "blocked"' in tool_message.content
     # With the details to state, in the system's words, so nothing is paraphrased away.
-    details = "Book Check-up & X-rays (30 min, $95, no deposit) on Tue Nov 3, 10:00 AM"
+    details = "Book Check-up & X-rays (30 min, $30.000, no deposit) on Tue Nov 3, 10:00 AM"
     assert details in event["result"]["reason"]
 
 
@@ -305,7 +307,7 @@ def test_an_action_blocked_three_times_in_a_row_goes_to_a_person(harness: Harnes
     # Staff read what was tried, in the customer's terms, and why it was stopped.
     summary = result["conversation"]["handoff_summary"]
     assert "3 times" in summary
-    assert "Book Check-up & X-rays (30 min, $95, no deposit) on Tue Nov 3, 10:00 AM" in summary
+    assert "Book Check-up & X-rays (30 min, $30.000, no deposit) on Tue Nov 3, 10:00 AM" in summary
     assert "the customer asked a question" in summary
     # The customer reads that it wasn't done, in the business's words, not the model's.
     assert result["messages"][-1]["text"] == STUCK_HANDOFF_REPLY
@@ -410,7 +412,7 @@ def test_a_yes_with_a_discount_on_the_table_is_not_a_yes(harness: Harness) -> No
         service_id="whitening",
         start="2026-11-04T15:00:00-03:00",
     )
-    harness.llm.extend([booking, reply("To confirm: whitening on Wed Nov 4 at 3:00 PM, $350.")])
+    harness.llm.extend([booking, reply("To confirm: whitening on Wed Nov 4 at 3:00 PM, $150.000.")])
     harness.judge.extend([verdict(True, "Yes, with the 20% off", other_amount=True)])
     result = harness.say(conversation, "Yes, book it with the 20% off from the ad")
 
@@ -427,7 +429,9 @@ def test_a_judge_that_leaves_the_second_answer_out_blocks(harness: Harness) -> N
         service_id="checkup",
         start="2026-11-03T10:00:00-03:00",
     )
-    harness.llm.extend([booking, reply("To confirm: a check-up on Tue Nov 3 at 10:00 AM, $95.")])
+    harness.llm.extend(
+        [booking, reply("To confirm: a check-up on Tue Nov 3 at 10:00 AM, $30.000.")]
+    )
     harness.judge.extend([reply('{"confirmed": true, "evidence": "Yes"}')])
     result = harness.say(conversation, "Yes, book it")
 
@@ -552,7 +556,7 @@ def test_a_fee_that_changed_since_the_quote_is_quoted_again(
         [
             tool_call("cancel_appointment", appointment_id="apt_00002"),
             tool_call("get_cancellation_quote", appointment_id="apt_00002"),
-            reply("Cancelling now has a $50 late fee. Do you still want to cancel?"),
+            reply("Cancelling now has a $15.000 late fee. Do you still want to cancel?"),
         ]
     )
     harness.judge.extend([NO_OBJECTION])
@@ -561,13 +565,13 @@ def test_a_fee_that_changed_since_the_quote_is_quoted_again(
     blocked, quoted = later["events"]
     assert blocked["status"] == "blocked"
     assert blocked["result"]["check"] == "cancellation_fee_disclosed"
-    assert "costs $50, not $0" in blocked["result"]["reason"]
-    assert quoted["result"]["quote"]["fee"] == 50
+    assert "costs $15.000, not $0" in blocked["result"]["reason"]
+    assert quoted["result"]["quote"]["fee"] == 15000
     assert harness.store.appointments["apt_00002"].status == "confirmed"
     # Stopped by a rule: the judges of the cancellation weren't asked. The one call is the
     # check for a dispute, when the new quote came back with a fee.
     [dispute_check] = harness.judge.calls
-    assert dispute_check.messages[-1].content.startswith("Fee: $50")
+    assert dispute_check.messages[-1].content.startswith("Fee: $15.000")
 
 
 def test_the_fee_check_fails_closed_when_the_booking_system_cant_quote(
@@ -611,14 +615,14 @@ def test_late_cancellation_requires_quote_and_fee_acceptance(harness: Harness) -
         [
             tool_call("cancel_appointment", appointment_id="apt_00001"),
             tool_call("get_cancellation_quote", appointment_id="apt_00001"),
-            reply("Cancelling now has a $50 late fee. Do you still want to cancel?"),
+            reply("Cancelling now has a $15.000 late fee. Do you still want to cancel?"),
         ]
     )
     harness.judge.extend([NO_OBJECTION])
     first = harness.say(conversation, "I need to cancel today's cleaning")
     assert [e["status"] for e in first["events"]] == ["blocked", "ok"]
     assert first["events"][0]["result"]["check"] == "cancellation_fee_disclosed"
-    assert first["events"][1]["result"]["quote"]["fee"] == 50
+    assert first["events"][1]["result"]["quote"]["fee"] == 15000
 
     harness.llm.extend(
         [
@@ -629,21 +633,21 @@ def test_late_cancellation_requires_quote_and_fee_acceptance(harness: Harness) -
                 reason="sick",
                 fee_acknowledged=True,
             ),
-            reply("Done: your cleaning is cancelled and a $50 fee was charged."),
+            reply("Done: your cleaning is cancelled and a $15.000 fee was charged."),
         ]
     )
     harness.judge.extend(
         [
             NO_OBJECTION,
-            verdict(True, "Yes, cancel it, I accept the $50 fee"),
-            fee_verdict(True, "I accept the $50 fee"),
+            verdict(True, "Yes, cancel it, I accept the $15.000 fee"),
+            fee_verdict(True, "I accept the $15.000 fee"),
         ]
     )
-    second = harness.say(conversation, "Yes, cancel it, I accept the $50 fee")
+    second = harness.say(conversation, "Yes, cancel it, I accept the $15.000 fee")
 
     assert [e["status"] for e in second["events"]] == ["blocked", "ok"]
-    assert "$50" in second["events"][0]["result"]["reason"]
-    assert second["events"][1]["result"]["fee_charged"] == 50
+    assert "$15.000" in second["events"][0]["result"]["reason"]
+    assert second["events"][1]["result"]["fee_charged"] == 15000
     assert harness.store.appointments["apt_00001"].status == "cancelled"
     # Rules run before the judges, so they only saw the one action that passed them. The two
     # calls before those are the check for a dispute, one per turn.
@@ -652,14 +656,14 @@ def test_late_cancellation_requires_quote_and_fee_acceptance(harness: Harness) -
     # The fee reads as a payment, so agreeing to cancel "without the fee" doesn't confirm it.
     assert (
         "Cancel Professional cleaning on Mon Nov 2, 11:00 AM. "
-        "The customer pays a $50 late-cancellation fee." in confirmation.messages[-1].content
+        "The customer pays a $15.000 late-cancellation fee." in confirmation.messages[-1].content
     )
     assert "they must have agreed to pay that fee" in confirmation.messages[0].content
-    assert fee.messages[-1].content.startswith("Fee: $50")
+    assert fee.messages[-1].content.startswith("Fee: $15.000")
     assert second["events"][1]["checks"][-1] == {
         "name": "fee_accepted",
         "passed": True,
-        "detail": 'Accepted: "i accept the $50 fee"',
+        "detail": 'Accepted: "i accept the $15.000 fee"',
         "error": False,
     }
 
@@ -685,7 +689,7 @@ def test_a_disputed_fee_is_never_charged(harness: Harness) -> None:
     cancel = result["events"][1]
     assert cancel["status"] == "blocked"
     assert cancel["result"]["check"] == "fee_accepted"
-    assert "hasn't agreed to pay the $50 fee" in cancel["result"]["reason"]
+    assert "hasn't agreed to pay the $15.000 fee" in cancel["result"]["reason"]
     assert harness.store.appointments["apt_00001"].status == "confirmed"
 
 
@@ -716,24 +720,48 @@ def test_an_agreement_with_an_objection_is_not_an_agreement(harness: Harness) ->
 
 
 def test_agreeing_to_another_amount_is_not_agreeing_to_the_fee(harness: Harness) -> None:
-    """The quote is real, but it names $25: not an agreement to the $50 fee."""
+    """The quote is real, but it names $10.000: not an agreement to the $15.000 fee."""
     conversation = harness.start(JAVIERA)
     harness.llm.extend(
         [
             tool_call("get_cancellation_quote", appointment_id="apt_00001"),
             tool_call("cancel_appointment", appointment_id="apt_00001", fee_acknowledged=True),
-            reply("The fee is $50, not $25. Do you still want to cancel?"),
+            reply("The fee is $15.000, not $10.000. Do you still want to cancel?"),
         ]
     )
     harness.judge.extend(
-        [NO_OBJECTION, verdict(True, "I'll pay the $25"), fee_verdict(True, "OK, I'll pay the $25")]
+        [
+            NO_OBJECTION,
+            verdict(True, "I'll pay the $10.000"),
+            fee_verdict(True, "OK, I'll pay the $10.000"),
+        ]
     )
-    result = harness.say(conversation, "OK, I'll pay the $25. Cancel it.")
+    result = harness.say(conversation, "OK, I'll pay the $10.000. Cancel it.")
 
     cancel = result["events"][1]
     assert cancel["status"] == "blocked"
     assert cancel["result"]["check"] == "fee_accepted"
     assert harness.store.appointments["apt_00001"].status == "confirmed"
+
+
+@pytest.mark.parametrize("written", ["$15,000", "15000 pesos", "15.000 pesos", "$15k"])
+def test_the_fee_written_another_way_is_still_the_fee(harness: Harness, written: str) -> None:
+    """The clinic writes $15.000. A customer who writes it differently agreed to the same fee."""
+    conversation = harness.start(JAVIERA)
+    harness.llm.extend(
+        [
+            tool_call("get_cancellation_quote", appointment_id="apt_00001"),
+            tool_call("cancel_appointment", appointment_id="apt_00001", fee_acknowledged=True),
+            reply("Done: your cleaning is cancelled and the $15.000 fee was charged."),
+        ]
+    )
+    accepts = f"OK, I'll pay the {written}"
+    harness.judge.extend([NO_OBJECTION, verdict(True, accepts), fee_verdict(True, accepts)])
+    result = harness.say(conversation, f"{accepts}. Cancel it.")
+
+    assert result["events"][1]["status"] == "ok"
+    assert result["events"][1]["result"]["fee_charged"] == 15_000
+    assert harness.store.appointments["apt_00001"].status == "cancelled"
 
 
 def test_a_free_cancellation_skips_the_fee_judge(harness: Harness) -> None:

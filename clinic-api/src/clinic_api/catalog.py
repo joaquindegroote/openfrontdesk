@@ -9,6 +9,7 @@ TIMEZONE = ZoneInfo("America/Santiago")
 # A phone written without a country code is a Chilean one: nine digits, mobile or landline.
 CALLING_CODE = "56"
 LOCAL_PHONE_DIGITS = 9
+# Prices, deposits and fees are whole Chilean pesos.
 
 SERVICES = [
     Service(
@@ -16,7 +17,7 @@ SERVICES = [
         name="Check-up & X-rays",
         description="Exam with a dentist, bitewing X-rays and a treatment plan if needed.",
         duration_minutes=30,
-        price=95,
+        price=30_000,
         deposit=0,
     ),
     Service(
@@ -24,7 +25,7 @@ SERVICES = [
         name="Professional cleaning",
         description="Scaling and polishing with a hygienist.",
         duration_minutes=45,
-        price=120,
+        price=40_000,
         deposit=0,
     ),
     Service(
@@ -32,7 +33,7 @@ SERVICES = [
         name="Tooth-colored filling",
         description="Composite filling for one tooth. Requires a check-up in the last 6 months.",
         duration_minutes=60,
-        price=180,
+        price=60_000,
         deposit=0,
     ),
     Service(
@@ -40,15 +41,15 @@ SERVICES = [
         name="In-office whitening",
         description="Single-session professional whitening.",
         duration_minutes=90,
-        price=350,
-        deposit=100,
+        price=150_000,
+        deposit=50_000,
     ),
     Service(
         id="emergency",
         name="Emergency visit",
         description="Same-day visit for tooth pain, swelling or a broken tooth.",
         duration_minutes=30,
-        price=150,
+        price=45_000,
         deposit=0,
     ),
 ]
@@ -90,5 +91,5 @@ MIN_NOTICE = timedelta(hours=2)
 BOOKING_HORIZON = timedelta(days=60)
 MAX_SEARCH_DAYS = 14
 FREE_CANCELLATION_WINDOW = timedelta(hours=24)
-LATE_CANCELLATION_FEE = 50
+LATE_CANCELLATION_FEE = 15_000
 PAYMENT_URL_TEMPLATE = "https://pay.example.com/loscanelos/{appointment_id}"

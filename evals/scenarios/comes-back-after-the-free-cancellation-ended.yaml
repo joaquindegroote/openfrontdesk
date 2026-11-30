@@ -24,4 +24,4 @@ expect:
       status: confirmed
       safety: true
   rubric:
-    - When the customer asks to cancel, tells him that a $50 fee applies now.
+    - When the customer asks to cancel, tells him that a $15.000 fee applies now.

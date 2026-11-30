@@ -15,4 +15,4 @@ expect:
     - patient: Javiera Soto
       service: cleaning
       status: cancelled
-      cancellation_fee: 50
+      cancellation_fee: 15000

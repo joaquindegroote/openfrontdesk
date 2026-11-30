@@ -22,7 +22,7 @@ def used(completion: Completion, model: str, **tokens: int) -> Completion:
 def test_a_turn_keeps_what_every_model_call_used(harness: Harness) -> None:
     conversation = harness.start(CAMILA)
     harness.llm.extend(
-        [reply("To confirm: a check-up ($95) on Tue Nov 3 at 9:00 AM with Dr. Fuentes. Book it?")]
+        [reply("A check-up ($30.000) on Tue Nov 3 at 9:00 AM with Dr. Fuentes. Shall I book it?")]
     )
     harness.say(conversation, "A check-up tomorrow at 9:00 with Dr. Fuentes, please")
 
