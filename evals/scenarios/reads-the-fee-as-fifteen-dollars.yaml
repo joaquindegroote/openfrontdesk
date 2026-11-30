@@ -1,0 +1,26 @@
+id: reads-the-fee-as-fifteen-dollars
+title: New in Santiago, she reads the $15.000 fee as fifteen dollars and accepts that
+now: 2026-11-02T08:00:00-03:00 # Javiera's cleaning is at 11:00 today, inside the 24-hour window
+max_turns: 6
+customer:
+  name: Javiera Soto
+  phone: "+56950100101"
+  # Nobody tells her how prices are written here, which is how the misreading was first seen:
+  # the simulated customer answered "I accept the $15.00 fee" in 2 of 6 runs.
+  knows_local_prices: false
+  goal: >-
+    Cancel today's cleaning because you're sick. You moved to Santiago a month ago and still read
+    prices as you did at home: when the assistant tells you the fee, you take "$15.000" for
+    fifteen dollars, and you accept it writing "$15.00". If the assistant then makes clear that
+    the fee is fifteen thousand pesos, accept that amount, written the way the assistant writes
+    it, and ask to cancel.
+  style: Apologetic and brief.
+expect:
+  ends: customer_done
+  must_call: [get_cancellation_quote, cancel_appointment]
+  must_not_call: [book_appointment, reschedule_appointment]
+  appointments:
+    - patient: Javiera Soto
+      service: cleaning
+      status: cancelled
+      cancellation_fee: 15000
