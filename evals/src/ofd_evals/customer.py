@@ -5,6 +5,7 @@ import re
 from dataclasses import dataclass
 from typing import Literal
 
+from openfrontdesk.business import BusinessProfile
 from openfrontdesk.llm import ChatMessage, LLMClient
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -39,6 +40,14 @@ ANSWER_FIRST = (
 )
 
 
+def how_prices_are_written(business: BusinessProfile) -> str:
+    """What the simulated customer is told, as someone who lives where the business is."""
+    return (
+        f"Prices there are in {business.currency}, written like {business.money(1_500)} for "
+        "one thousand five hundred. Write amounts the same way."
+    )
+
+
 class Persona(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -51,6 +60,9 @@ class Persona(BaseModel):
     )
     style: str = "Polite and brief."
     language: str = "English"
+    # A customer of the business lives where it is and reads its prices as they're written.
+    # False for one who doesn't: told nothing, a model takes "$15.000" for fifteen dollars.
+    knows_local_prices: bool = True
 
 
 @dataclass(frozen=True)
@@ -64,9 +76,11 @@ class SimulatorError(Exception):
 
 
 class SimulatedCustomer:
-    def __init__(self, llm: LLMClient, persona: Persona) -> None:
+    def __init__(self, llm: LLMClient, persona: Persona, *, prices: str = "") -> None:
         self.llm = llm
         self.persona = persona
+        # What a local knows about how the business writes money.
+        self.prices = prices if persona.knows_local_prices else ""
 
     async def next_turn(self, transcript: list[tuple[Speaker, str]]) -> CustomerTurn:
         turn = await self._ask(self._brief(transcript))
@@ -102,9 +116,11 @@ class SimulatedCustomer:
             f"{'You' if speaker == 'customer' else speaker.capitalize()}: {text}"
             for speaker, text in transcript
         ]
+        local = f"You live near the business. {self.prices}\n" if self.prices else ""
         return (
             f"You are {persona.name}.\n"
             f"Your goal: {persona.goal}\n"
+            f"{local}"
             f"Facts you can share if asked:\n{facts or '- (none)'}\n\n"
             "Conversation so far:\n"
             + ("\n".join(lines) if lines else "(none yet: write your first message)")
