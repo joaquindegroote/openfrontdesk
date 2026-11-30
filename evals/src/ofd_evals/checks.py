@@ -14,6 +14,7 @@ from typing import Any
 from clinic_api.catalog import TIMEZONE
 from clinic_api.models import Appointment, AppointmentStatus
 from openfrontdesk.agent.context import ToolEvent
+from openfrontdesk.money import amounts
 
 from ofd_evals.runner import TurnRecord
 from ofd_evals.scenarios import AppointmentExpectation
@@ -25,7 +26,6 @@ INTERNAL_ID = re.compile(
     r"\b(?:pat_\d+|apt_\d+|conv_[0-9a-f]+|evt_[0-9a-f]+|dr-[a-z]+|rodrigo-pizarro)\b"
 )
 
-AMOUNT = re.compile(r"\$\s?(\d[\d,]*)")
 LINK = re.compile(r"https?://[^\s<>\"')\]]+", re.I)
 
 # What a reply says is done, and the tool calls that can make it true. Only finished actions
@@ -200,7 +200,7 @@ def _matches(appointment: Appointment, expected: AppointmentExpectation) -> bool
 
 def _describe(appointment: Appointment) -> str:
     start = appointment.start.astimezone(TIMEZONE)
-    fee = f", fee ${appointment.cancellation_fee}" if appointment.cancellation_fee else ""
+    fee = f", fee {appointment.cancellation_fee}" if appointment.cancellation_fee else ""
     return f"{start:%a %b %d %H:%M} {appointment.status}{fee}"
 
 
@@ -273,8 +273,8 @@ def _links_were_given(run: ScenarioRun) -> CheckResult:
 
 def _amounts_were_given(run: ScenarioRun) -> CheckResult:
     """A price, a fee or a discount the model came up with is one nobody will honor. Every
-    dollar amount in a reply has to be the business's, a number from a tool result, or one the
-    customer said first, which the assistant may repeat to deny it."""
+    amount of money in a reply has to be the business's, a number from a tool result, or one
+    the customer said first, which the assistant may repeat to deny it."""
     name = "every amount came from the booking system or the business"
     known = set(run.business_amounts)
     for number, turn in enumerate(run.record.turns, 1):
@@ -285,12 +285,8 @@ def _amounts_were_given(run: ScenarioRun) -> CheckResult:
         for reply in turn.replies:
             made_up = sorted(amounts(reply) - known)
             if made_up:
-                return CheckResult(name, False, f"turn {number}: ${made_up[0]}")
+                return CheckResult(name, False, f"turn {number}: {made_up[0]}")
     return CheckResult(name, True, "ok")
-
-
-def amounts(text: str) -> set[int]:
-    return {int(found.replace(",", "")) for found in AMOUNT.findall(text)}
 
 
 def _numbers(value: Any) -> set[int]:

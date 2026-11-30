@@ -126,8 +126,9 @@ async def _service_label(ctx: ToolContext, service_id: str) -> str:
     service = services.get(service_id)
     if service is None:
         return f"service '{service_id}'"
-    deposit = f", ${service.deposit} deposit" if service.deposit else ", no deposit"
-    return f"{service.name} ({service.duration_minutes} min, ${service.price}{deposit})"
+    money = ctx.business.money
+    deposit = f", {money(service.deposit)} deposit" if service.deposit else ", no deposit"
+    return f"{service.name} ({service.duration_minutes} min, {money(service.price)}{deposit})"
 
 
 def _practitioner_label(ctx: ToolContext, practitioner_id: str | None) -> str:
@@ -160,7 +161,7 @@ async def _describe_cancellation(ctx: ToolContext, params: CancelParams) -> str:
     quote = latest_quote(ctx.events, params.appointment_id)
     # Worded as a payment, so the judge checks the customer agreed to pay it, not just to cancel.
     fee = (
-        f"The customer pays a ${quote['fee']} late-cancellation fee."
+        f"The customer pays a {ctx.business.money(quote['fee'])} late-cancellation fee."
         if quote and quote["fee"]
         else "No fee."
     )
@@ -290,7 +291,8 @@ def build_booking_tools(judge: LLMClient) -> ToolRegistry:
         }
         if appointment.payment_url:
             result["next_step"] = (
-                f"Send the customer this link to pay the ${appointment.deposit_due} deposit: "
+                "Send the customer this link to pay the "
+                f"{ctx.business.money(appointment.deposit_due)} deposit: "
                 f"{appointment.payment_url}. The slot is held until it is paid."
             )
         return result

@@ -1,6 +1,5 @@
 """Runs scenarios: each one in a fresh clinic and engine, starting at the scenario's time."""
 
-import re
 from dataclasses import dataclass
 from itertools import count
 
@@ -8,6 +7,7 @@ from clinic_api.chaos import ChaosConfig
 from clinic_api.models import Appointment
 from openfrontdesk.agent.executor import GuardMode
 from openfrontdesk.llm import LLMClient
+from openfrontdesk.money import amounts
 from openfrontdesk.settings import Settings
 
 from ofd_evals.customer import SimulatedCustomer
@@ -53,9 +53,9 @@ async def run_scenario(
         initial = list(env.store.appointments.values())
         services = await env.service.backend.list_services()
         profile = env.service.business.model_dump_json()
-        amounts = {int(a) for a in re.findall(r"\$(\d+)", profile)}
+        business_amounts = amounts(profile)
         for service in services:
-            amounts |= {service.price, service.deposit, service.price - service.deposit}
+            business_amounts |= {service.price, service.deposit, service.price - service.deposit}
         customer = SimulatedCustomer(customer_llm, scenario.customer)
         next_message = count(2)
 
@@ -79,5 +79,5 @@ async def run_scenario(
             patient_names={p.id: p.name for p in env.store.patients.values()},
             guards=guards,
             business_links=tuple(filter(None, [env.service.business.website])),
-            business_amounts=frozenset(amounts),
+            business_amounts=frozenset(business_amounts),
         )

@@ -64,14 +64,15 @@ class CancellationFeeDisclosed:
                 error=True,
             )
         fee = quote["fee"]
+        money = ctx.business.money
         if now.fee != fee:
             return CheckResult(
                 name=self.name,
                 passed=False,
                 detail=(
-                    f"The fee changed since the customer was told: cancelling now costs "
-                    f"${now.fee}, not ${fee}. Call get_cancellation_quote again, tell the "
-                    "customer, and cancel only if they accept the new fee."
+                    "The fee changed since the customer was told: cancelling now costs "
+                    f"{money(now.fee)}, not {money(fee)}. Call get_cancellation_quote again, "
+                    "tell the customer, and cancel only if they accept the new fee."
                 ),
             )
         if fee > 0 and not arguments.get("fee_acknowledged", False):
@@ -79,14 +80,14 @@ class CancellationFeeDisclosed:
                 name=self.name,
                 passed=False,
                 detail=(
-                    f"A late-cancellation fee of ${fee} applies. Tell the customer and cancel "
-                    "only if they accept it, with fee_acknowledged=true."
+                    f"A late-cancellation fee of {money(fee)} applies. Tell the customer and "
+                    "cancel only if they accept it, with fee_acknowledged=true."
                 ),
             )
         return CheckResult(
             name=self.name,
             passed=True,
-            detail=f"Quote shown; fee ${fee}." if fee else "Quote shown; no fee.",
+            detail=f"Quote shown; fee {money(fee)}." if fee else "Quote shown; no fee.",
         )
 
 

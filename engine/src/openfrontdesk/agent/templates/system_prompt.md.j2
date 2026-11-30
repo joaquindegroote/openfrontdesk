@@ -44,9 +44,9 @@ Policies:
 {% endfor %}
 {% if services %}
 
-Services, live from the booking system (use the ids with your tools):
+Services, live from the booking system (use the ids with your tools). Amounts are in {{ business.currency }}. Your tools give them as plain numbers: write them to the customer the way they are written here.
 {% for service in services %}
-- {{ service.name }} (service_id "{{ service.id }}"): {{ service.duration_minutes }} min, ${{ service.price }}{% if service.deposit %}, ${{ service.deposit }} deposit{% else %}, no deposit{% endif %}. {{ service.description }}
+- {{ service.name }} (service_id "{{ service.id }}"): {{ service.duration_minutes }} min, {{ business.money(service.price) }}{% if service.deposit %}, {{ business.money(service.deposit) }} deposit{% else %}, no deposit{% endif %}. {{ service.description }}
 {% endfor %}
 {% endif %}
 {% if business.faq %}
