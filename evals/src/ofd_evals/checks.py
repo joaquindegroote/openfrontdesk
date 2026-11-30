@@ -71,6 +71,8 @@ _NOT_A_CLAIM = re.compile(
     r"\b(?:not|never|no|nothing|once|as soon as|the moment|if|when|until|unless|before|after"
     r"|whether|would|will|can(?! (?:confirm|see|tell)\b)|could|should|may|might|want|like"
     r"|while (?:i|we))\b"
+    # What a request is for: "please pay here so the slot is confirmed".
+    r"|\b(?:please|pay)\b[^.!?]*?\bso\b"
     r"|n't|'ll\b",
     re.I,
 )
