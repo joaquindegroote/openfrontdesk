@@ -10,7 +10,7 @@ from openfrontdesk.llm import LLMClient
 from openfrontdesk.money import amounts
 from openfrontdesk.settings import Settings
 
-from ofd_evals.customer import SimulatedCustomer
+from ofd_evals.customer import SimulatedCustomer, how_prices_are_written
 from ofd_evals.environment import eval_environment
 from ofd_evals.runner import ConversationRecord, run_conversation
 from ofd_evals.scenarios import Scenario
@@ -56,7 +56,9 @@ async def run_scenario(
         business_amounts = amounts(profile)
         for service in services:
             business_amounts |= {service.price, service.deposit, service.price - service.deposit}
-        customer = SimulatedCustomer(customer_llm, scenario.customer)
+        customer = SimulatedCustomer(
+            customer_llm, scenario.customer, prices=how_prices_are_written(env.service.business)
+        )
         next_message = count(2)
 
         def while_the_customer_is_away() -> None:

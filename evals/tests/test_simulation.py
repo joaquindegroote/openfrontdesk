@@ -13,6 +13,8 @@ from ofd_evals import (
     eval_environment,
     run_conversation,
 )
+from ofd_evals.customer import how_prices_are_written
+from openfrontdesk.business import BusinessProfile
 from openfrontdesk.llm import Completion
 from openfrontdesk.llm.scripted import ScriptedLLM, reply, tool_call
 from openfrontdesk.settings import Settings
@@ -44,6 +46,20 @@ async def test_customer_sees_its_goal_and_the_conversation() -> None:
     assert "Your goal: Book a check-up tomorrow morning." in brief
     assert "You: Hi\nAssistant: Hi Camila! Tomorrow I have 9:00 or 10:00 AM." in brief
     assert llm.calls[0].json_mode
+
+
+async def test_a_local_is_told_how_prices_are_written(settings: Settings) -> None:
+    prices = how_prices_are_written(BusinessProfile.load(settings.business_profile))
+    assert prices.startswith("Prices there are in Chilean pesos, written like $1.500 for one")
+
+    llm = ScriptedLLM([says("Hi"), says("Hi")])
+    await SimulatedCustomer(llm, CAMILA, prices=prices).next_turn([])
+    newcomer = CAMILA.model_copy(update={"knows_local_prices": False})
+    await SimulatedCustomer(llm, newcomer, prices=prices).next_turn([])
+
+    local, new_in_town = (call.messages[-1].content for call in llm.calls)
+    assert "written like $1.500" in local
+    assert "written like" not in new_in_town
 
 
 async def test_ending_right_after_a_question_gets_one_nudge_to_answer() -> None:

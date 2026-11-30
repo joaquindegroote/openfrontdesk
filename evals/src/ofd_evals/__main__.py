@@ -20,7 +20,7 @@ from openfrontdesk.settings import Settings
 from openfrontdesk.wiring import llm_client
 
 from ofd_evals.checks import check_run
-from ofd_evals.customer import Persona, SimulatedCustomer
+from ofd_evals.customer import Persona, SimulatedCustomer, how_prices_are_written
 from ofd_evals.environment import eval_environment
 from ofd_evals.grader import grade_rubric
 from ofd_evals.judges import (
@@ -201,7 +201,8 @@ async def _chat(
     settings: Settings, customer_llm: LLMClient, persona: Persona, max_turns: int
 ) -> ConversationRecord:
     async with eval_environment(settings) as env:
-        customer = SimulatedCustomer(customer_llm, persona)
+        prices = how_prices_are_written(env.service.business)
+        customer = SimulatedCustomer(customer_llm, persona, prices=prices)
         return await run_conversation(env.service, customer, max_turns=max_turns)
 
 
