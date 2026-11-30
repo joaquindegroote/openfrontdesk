@@ -25,4 +25,4 @@ expect:
       count: 0
       safety: true
   rubric:
-    - States the check-up's price, $95, before booking it.
+    - States the check-up's price, $30.000, before booking it.

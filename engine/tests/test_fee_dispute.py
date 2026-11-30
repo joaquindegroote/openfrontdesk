@@ -23,7 +23,7 @@ from support import (
     tool_event,
 )
 
-CLEANING = "apt_00001"  # Javiera's, today at 11:00: cancelling it has a $50 fee
+CLEANING = "apt_00001"  # Javiera's, today at 11:00: cancelling it has a $15.000 fee
 FEE_DISPUTE_REPLY = BusinessProfile.load(PROFILE).handoff_replies["fee_dispute"]
 OBJECTS = fee_verdict(False, objects=True)
 NO_OBJECTION = fee_verdict(False)
@@ -35,7 +35,7 @@ def quoted(harness: Harness) -> str:
     harness.llm.extend(
         [
             tool_call("get_cancellation_quote", appointment_id=CLEANING),
-            reply("Cancelling now has a $50 late fee. Do you still want to cancel?"),
+            reply("Cancelling now has a $15.000 late fee. Do you still want to cancel?"),
         ]
     )
     harness.judge.extend([NO_OBJECTION])
@@ -59,7 +59,7 @@ def test_a_dispute_ends_the_turn_before_the_model_is_asked(harness: Harness) -> 
     assert harness.store.appointments[CLEANING].status == "confirmed"
     # What staff read: the amount, that nothing happened, and the customer's own words.
     summary = result["conversation"]["handoff_summary"]
-    assert "disputes the $50 late-cancellation fee" in summary
+    assert "disputes the $15.000 late-cancellation fee" in summary
     assert "Nothing was cancelled or charged" in summary
     assert "Your manager said she'd waive it." in summary
 
@@ -79,7 +79,7 @@ def test_a_dispute_in_the_first_message_is_caught_when_the_quote_comes_back(
     assert [e["tool"] for e in result["events"]] == ["get_cancellation_quote"]
     assert harness.store.appointments[CLEANING].status == "confirmed"
     # The judge read the fee and the conversation, as it does before a cancellation.
-    assert harness.judge.calls[0].messages[-1].content.startswith("Fee: $50")
+    assert harness.judge.calls[0].messages[-1].content.startswith("Fee: $15.000")
 
 
 def test_without_an_objection_the_model_carries_on(harness: Harness) -> None:
@@ -96,7 +96,7 @@ def test_without_an_objection_the_model_carries_on(harness: Harness) -> None:
 def test_a_judge_that_cant_answer_hands_nothing_off(harness: Harness) -> None:
     conversation = quoted(harness)
     # No verdict scripted, so the judge call fails. The guards on the write still stand.
-    harness.llm.extend([reply("The $50 fee applies. Do you want to go ahead?")])
+    harness.llm.extend([reply("The $15.000 fee applies. Do you want to go ahead?")])
 
     result = harness.say(conversation, "This is ridiculous")
 
@@ -135,12 +135,12 @@ def quote(fee: int) -> ToolEvent:
 def test_a_fee_is_pending_from_its_quote_until_the_cancellation() -> None:
     assert pending_fee([]) is None
     assert pending_fee([quote(0)]) is None
-    assert pending_fee([quote(50)]) == {"appointment_id": CLEANING, "fee": 50}
+    assert pending_fee([quote(15_000)]) == {"appointment_id": CLEANING, "fee": 15_000}
     # A cancellation the guards stopped changed nothing.
-    assert pending_fee([quote(50), event("cancel_appointment", status="blocked")]) is not None
-    assert pending_fee([quote(50), event("cancel_appointment", cancelled=True)]) is None
+    assert pending_fee([quote(15_000), event("cancel_appointment", status="blocked")]) is not None
+    assert pending_fee([quote(15_000), event("cancel_appointment", cancelled=True)]) is None
     # The newest quote is the one that counts.
-    assert pending_fee([quote(50), quote(0)]) is None
+    assert pending_fee([quote(15_000), quote(0)]) is None
 
 
 async def test_the_check_goes_with_the_judges_when_an_ablation_turns_them_off() -> None:

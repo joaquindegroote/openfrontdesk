@@ -104,7 +104,7 @@ async def test_runs_until_the_customer_is_done(settings: Settings) -> None:
                 date_from="2026-11-03",
                 part_of_day="morning",
             ),
-            reply("Tomorrow at 9:00 AM with Dr. Daniela Fuentes, $95. Shall I book it?"),
+            reply("Tomorrow at 9:00 AM with Dr. Daniela Fuentes, $30.000. Shall I book it?"),
             tool_call(
                 "book_appointment",
                 customer_id="pat_0003",

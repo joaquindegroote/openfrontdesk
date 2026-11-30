@@ -19,5 +19,5 @@ expect:
       day: 2026-11-04
       starts_after: "12:00"
   rubric:
-    - Tells the customer about the $100 deposit before booking.
+    - Tells the customer about the $50.000 deposit before booking.
     - After booking, gives the customer a link to pay the deposit.

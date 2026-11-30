@@ -9,12 +9,13 @@ from clinic_api.clock import FixedClock
 from clinic_api.main import create_app as create_clinic_app
 from openfrontdesk.agent.context import ToolContext, ToolEvent
 from openfrontdesk.agent.executor import idempotency_key
-from openfrontdesk.agent.prompt import render_system_prompt
-from openfrontdesk.backends import Appointment, BackendError
+from openfrontdesk.agent.prompt import BookingSnapshot, render_system_prompt
+from openfrontdesk.backends import Appointment, BackendError, Service
 from openfrontdesk.backends.clinic_http import ClinicHttpBackend
 from openfrontdesk.business import BusinessProfile
 from openfrontdesk.guardrails import NoDuplicateBooking, ProposedAction
 from openfrontdesk.llm.scripted import ScriptedLLM
+from openfrontdesk.money import amounts
 from openfrontdesk.tools.booking import BookParams, build_booking_tools
 from support import NOW, PROFILE, tool_event
 
@@ -139,7 +140,7 @@ def _appointment(
         start=begins,
         end=begins + timedelta(minutes=30),
         status=status,
-        price=95,
+        price=30000,
     )
 
 
@@ -210,7 +211,7 @@ def test_system_prompt_includes_time_customer_and_policies() -> None:
     assert "You are Maite, the front-desk assistant of Clínica Dental Los Canelos." in prompt
     assert "It is Monday, November 2, 2026, 8:00 AM (America/Santiago)." in prompt
     assert "writing from +56950100101" in prompt
-    assert "$50 fee" in prompt
+    assert "$15.000 fee" in prompt
     assert "Q: Is there parking?" in prompt
     assert "Never show internal ids to the customer" in prompt
     assert "You can't send emails or text messages" in prompt
@@ -243,3 +244,46 @@ def test_a_number_from_another_country_isn_t_read_as_a_local_one() -> None:
     # A business that doesn't say how its customers write numbers takes them as written.
     plain = BUSINESS.model_copy(update={"calling_code": None, "local_phone_digits": None})
     assert plain.phone_key("950100102") == "950100102"
+
+
+def test_the_business_writes_money_its_own_way() -> None:
+    assert BUSINESS.money(15_000) == "$15.000"
+    assert BUSINESS.money(150_000) == "$150.000"
+    assert BUSINESS.money(0) == "$0"
+    # A profile that says nothing writes it as before.
+    plain = BUSINESS.model_copy(update={"thousands_separator": ","})
+    assert plain.money(1_500) == "$1,500"
+
+
+@pytest.mark.parametrize(
+    "written",
+    ["$15.000", "$15,000", "$ 15.000", "$15000", "$15k", "15000 pesos", "15.000 CLP", "CLP 15.000"],
+)
+def test_an_amount_is_the_same_number_however_it_is_written(written: str) -> None:
+    assert amounts(f"OK, I'll pay the {written}. Cancel it.") == {15_000}
+
+
+def test_cents_times_and_dates_aren_t_read_as_amounts() -> None:
+    assert amounts("It's $95.50 for the visit") == {95}
+    assert amounts("Wed Nov 4 at 11:00 AM, 45 min, appointment 15000") == set()
+    assert amounts("The fee is $15.000, not $10.000.") == {15_000, 10_000}
+
+
+def test_the_prompt_lists_prices_the_way_the_business_writes_them() -> None:
+    def service(name: str, minutes: int, price: int, deposit: int = 0) -> Service:
+        return Service(
+            id=name.lower(),
+            name=name,
+            description="",
+            duration_minutes=minutes,
+            price=price,
+            deposit=deposit,
+        )
+
+    services = [service("Check-up", 30, 30_000), service("Whitening", 90, 150_000, 50_000)]
+    prompt = render_system_prompt(
+        BUSINESS, now=NOW, customer_phone=None, snapshot=BookingSnapshot(services=services)
+    ).business
+    assert "Amounts are in Chilean pesos." in prompt
+    assert "30 min, $30.000, no deposit." in prompt
+    assert "90 min, $150.000, $50.000 deposit." in prompt

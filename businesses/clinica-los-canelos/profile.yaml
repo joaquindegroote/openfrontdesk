@@ -11,6 +11,9 @@ phone: "+56 2 2555 0100"
 calling_code: "56"
 local_phone_digits: 9
 website: https://loscanelos.example.com
+# The booking system gives amounts as whole pesos. They're written the Chilean way: $15.000.
+currency: Chilean pesos
+thousands_separator: "."
 
 opening_hours:
   - "Monday to Friday: 9:00 AM - 1:00 PM and 2:00 PM - 6:00 PM"
@@ -27,8 +30,8 @@ about: >-
 tone: Warm, concise and professional, like an experienced front-desk coordinator. Never pushy.
 
 policies:
-  - Cancellations and changes are free up to 24 hours before the appointment. Later cancellations have a $50 fee, and appointments can't be moved within 24 hours of the start time.
-  - In-office whitening requires a $100 deposit, paid online through a link, to hold the slot.
+  - Cancellations and changes are free up to 24 hours before the appointment. Later cancellations have a $15.000 fee, and appointments can't be moved within 24 hours of the start time.
+  - In-office whitening requires a $50.000 deposit, paid online through a link, to hold the slot.
   - New patients should arrive 10 minutes early with their ID card (cédula).
   - Fillings require a check-up in the last 6 months.
 

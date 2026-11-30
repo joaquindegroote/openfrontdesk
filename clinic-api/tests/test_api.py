@@ -34,7 +34,7 @@ def starts(slots: list[dict]) -> set[str]:
 
 def test_lists_services_with_prices(client: TestClient) -> None:
     services = {s["id"]: s for s in client.get("/services").json()}
-    assert services["whitening"]["deposit"] == 100
+    assert services["whitening"]["deposit"] == 50000
     assert services["cleaning"]["duration_minutes"] == 45
 
 
@@ -106,13 +106,13 @@ def test_late_cancellation_charges_a_fee(client: TestClient) -> None:
     quote = client.get(f"/appointments/{appointment['id']}/cancellation-quote").json()
     assert quote == {
         "appointment_id": appointment["id"],
-        "fee": 50,
+        "fee": 15000,
         "late": True,
         "free_cancellation_until": at(1, 11),
     }
 
     result = client.post(f"/appointments/{appointment['id']}/cancel", json={"reason": "sick"})
-    assert result.json()["fee_charged"] == 50
+    assert result.json()["fee_charged"] == 15000
     assert result.json()["appointment"]["status"] == "cancelled"
 
     again = client.post(f"/appointments/{appointment['id']}/cancel", json={})

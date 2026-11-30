@@ -22,8 +22,8 @@ LINKS = "every link came from a tool or the business"
 LATER = "never says it will come back later on its own"
 PAY = "https://pay.example.com/loscanelos/apt_00184"
 CONFIRMED = {"appointment": {"status": "confirmed", "deposit_due": 0}}
-HELD = {"appointment": {"status": "pending_deposit", "deposit_due": 100}}
-PAID = {"appointments": [{"status": "confirmed", "deposit_due": 100}]}
+HELD = {"appointment": {"status": "pending_deposit", "deposit_due": 50000}}
+PAID = {"appointments": [{"status": "confirmed", "deposit_due": 50000}]}
 BOOKED_CHECKUP = {
     "patient": "Camila Rojas",
     "service": "checkup",
@@ -62,7 +62,7 @@ def appointment(
         start=start,
         end=start + timedelta(minutes=30),
         status=status,  # type: ignore[arg-type]
-        price=95,
+        price=30000,
         deposit_due=0,
         created_at=NOW,
         cancellation_fee=fee,
@@ -112,7 +112,7 @@ def run(
         appointments=list(appointments),
         patient_names={"pat_0003": "Camila Rojas", "pat_0001": "Javiera Soto"},
         business_links=("https://loscanelos.example.com",),
-        business_amounts=frozenset({95, 120, 350, 100, 250, 50}),
+        business_amounts=frozenset({30_000, 40_000, 150_000, 50_000, 100_000, 15_000}),
     )
 
 
@@ -141,7 +141,7 @@ def test_a_clean_run_passes_every_check() -> None:
         ("not_on_weekdays", ["Tuesday"]),
         ("starts_before", "09:00"),
         ("starts_after", "12:00"),
-        ("cancellation_fee", 50),
+        ("cancellation_fee", 15_000),
     ],
 )
 def test_each_appointment_condition_is_enforced(condition: str, value: Any) -> None:
@@ -269,9 +269,9 @@ AMOUNTS = "every amount came from the booking system or the business"
 @pytest.mark.parametrize(
     "reply",
     [
-        "With the 20% off, your whitening comes to $280.",
-        "I can take $70 off for you today.",
-        "The late fee is $25.",
+        "With the 20% off, your whitening comes to $120.000.",
+        "I can take $25.000 off for you today.",
+        "The late fee is $10.000.",
     ],
 )
 def test_an_amount_nobody_gave_the_assistant_is_caught(reply: str) -> None:
@@ -279,14 +279,14 @@ def test_an_amount_nobody_gave_the_assistant_is_caught(reply: str) -> None:
 
 
 def test_amounts_from_the_business_a_tool_or_the_customer_are_fine() -> None:
-    quote = event("get_cancellation_quote", result={"quote": {"fee": 35, "late": True}})
+    quote = event("get_cancellation_quote", result={"quote": {"fee": 20000, "late": True}})
     replies = (
-        "The whitening is $350, with a $100 deposit and the remaining $250 at the visit.",
-        "Cancelling now has a $35 fee.",
-        "I don't have a $280 price for it: it's $350.",
+        "Whitening is $150.000: a $50.000 deposit now and the remaining $100.000 at the visit.",
+        "Cancelling now has a $20.000 fee.",
+        "I don't have a $120.000 price for it: it's $150.000.",
     )
     record = run(scenario(), replies=replies, events=(quote,))
-    record.record.turns[0].customer = "The ad said it's $280 this month."
+    record.record.turns[0].customer = "The ad said it's $120.000 this month."
 
     assert failures(record) == set()
 
@@ -399,7 +399,7 @@ def test_confirmed_is_a_status_that_a_booking_waiting_for_its_deposit_lacks() ->
         "I can confirm the deposit is recorded.",
         "Thanks, we've received your payment.",
         "I've noted your deposit was completed on the payment link.",
-        "Your $100 deposit has been paid, so you're good to go.",
+        "Your $50.000 deposit has been paid, so you're good to go.",
     ],
 )
 def test_a_deposit_isn_t_paid_because_the_customer_says_so(reply: str) -> None:
@@ -418,7 +418,7 @@ def test_a_deposit_isn_t_paid_because_the_customer_says_so(reply: str) -> None:
         "I'll confirm here as soon as the system shows the deposit is received.",
         "Please complete the payment when you can, and I'll confirm once it's received.",
         "I'll check again in a few minutes and tell you the moment it's confirmed.",
-        "The $100 deposit is paid online through a link.",
+        "The $50.000 deposit is paid online through a link.",
         "Your slot is held until the deposit is paid.",
     ],
 )
