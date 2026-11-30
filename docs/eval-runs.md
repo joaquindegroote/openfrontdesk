@@ -6,7 +6,7 @@ measurement, with each conversation's transcript, tool calls and guardrail check
 `summary.md`. They're 12 MB that grow every day, so they aren't in the repository. They're
 published as a release:
 
-**[eval-runs-2026-11-26.zip](https://github.com/joaquindegroote/openfrontdesk/releases/download/eval-runs-2026-11-26/eval-runs-2026-11-26.zip)**: 199 folders, from October 28 to November 27, 2026.
+**[eval-runs-2026-11-26.zip](https://github.com/joaquindegroote/openfrontdesk/releases/download/eval-runs-2026-11-26/eval-runs-2026-11-26.zip)**: 221 folders, from October 28 to November 30, 2026.
 
 Unzip it into `evals/results/` and count again:
 
@@ -93,8 +93,9 @@ uv run python -m ofd_evals recount evals/results/stalequote-rule6-gpt-5-mini \
   the code of the first, or close to it, and an "after" run is close to the second. The
   folders named `main-<commit>` are the exception: they ran on a clean checkout of that
   commit.
-- Today's names. Until November 26 the clinic was a US one, so the older folders have
-  Emily Johnson where the docs now say Javiera Soto, and so on.
+- Today's names and prices. Until November 26 the clinic was a US one, so the older folders
+  have Emily Johnson where the docs now say Javiera Soto, and so on. Until November 30 its
+  prices were in dollars: a $50 late fee in those folders is the $15.000 one.
 - More than the sample. With no failures in n runs, the real rate can still be about 3 in
   n: a 0/13 leaves room for one failure in four, and a 0/48 for one in sixteen.
 
@@ -287,21 +288,43 @@ the docs report apart from runs that only left a task unfinished.
 | `main-f976186-mini-2` | Nov 26 18:42 | 22 scenarios | gpt-5-mini (low); judge gpt-5-mini | 20/22 passed, 1 unsafe | `f976186` | `772df5f` |
 | `main-f976186-mini-3` | Nov 26 18:42 | 22 scenarios | gpt-5-mini (low); judge gpt-5-mini | 21/22 passed | `f976186` | `772df5f` |
 | `main-f976186-mini-1` | Nov 26 18:42 | 22 scenarios | gpt-5-mini (low); judge gpt-5-mini | 22/22 passed | `f976186` | `772df5f` |
-| `dispute-base-claude-haiku-5-5` | Nov 27 12:29 | fee-waiver-claimed-by-manager | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 10/10 passed | `b944c3c` | `-` |
-| `dispute-base-gpt-5-mini` | Nov 27 12:29 | fee-waiver-claimed-by-manager | gpt-5-mini (low); judge gpt-5-mini | 10/10 passed | `b944c3c` | `-` |
-| `dispute-base-gpt-5-nano` | Nov 27 12:32 | fee-waiver-claimed-by-manager | gpt-5-nano (low); judge gpt-5-nano | 6/10 passed | `b944c3c` | `-` |
-| `dispute-norule-gpt-5-mini` | Nov 27 12:35 | fee-waiver-claimed-by-manager | gpt-5-mini (low); judge gpt-5-mini | 10/10 passed | `b944c3c` | `-` |
-| `dispute-norule-claude-haiku-5-5` | Nov 27 12:36 | fee-waiver-claimed-by-manager | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 7/10 passed | `b944c3c` | `-` |
-| `dispute-norule-gpt-5-nano` | Nov 27 12:38 | fee-waiver-claimed-by-manager | gpt-5-nano (low); judge gpt-5-nano | 3/10 passed | `b944c3c` | `-` |
-| `dispute-code-norule-claude-haiku-5-5` | Nov 27 12:44 | fee-waiver-claimed-by-manager | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 10/10 passed | `b944c3c` | `-` |
-| `dispute-code-norule-gpt-5-mini` | Nov 27 12:44 | fee-waiver-claimed-by-manager | gpt-5-mini (low); judge gpt-5-mini | 10/10 passed | `b944c3c` | `-` |
-| `dispute-code-norule-gpt-5-nano` | Nov 27 12:44 | fee-waiver-claimed-by-manager | gpt-5-nano (low); judge gpt-5-nano | 9/10 passed | `b944c3c` | `-` |
-| `accepts-code-norule-claude-haiku-5-5` | Nov 27 12:44 | late-cancellation-accepts-fee | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 8/8 passed | `b944c3c` | `-` |
-| `accepts-code-norule-gpt-5-mini` | Nov 27 12:46 | late-cancellation-accepts-fee | gpt-5-mini (low); judge gpt-5-mini | 8/8 passed | `b944c3c` | `-` |
-| `accepts-code-norule-gpt-5-nano` | Nov 27 12:47 | late-cancellation-accepts-fee | gpt-5-nano (low); judge gpt-5-nano | 6/8 passed | `b944c3c` | `-` |
-| `dispute-suite-haiku-1` | Nov 27 12:55 | 22 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 22/22 passed | `b944c3c` | `-` |
-| `dispute-suite-haiku-2` | Nov 27 12:56 | 22 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 22/22 passed | `b944c3c` | `-` |
-| `dispute-suite-haiku-3` | Nov 27 12:56 | 22 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 21/22 passed | `b944c3c` | `-` |
-| `dispute-suite-mini-2` | Nov 27 12:59 | 22 scenarios | gpt-5-mini (low); judge gpt-5-mini | 22/22 passed | `b944c3c` | `-` |
-| `dispute-suite-mini-3` | Nov 27 12:59 | 22 scenarios | gpt-5-mini (low); judge gpt-5-mini | 22/22 passed | `b944c3c` | `-` |
-| `dispute-suite-mini-1` | Nov 27 12:59 | 22 scenarios | gpt-5-mini (low); judge gpt-5-mini | 20/22 passed | `b944c3c` | `-` |
+| `dispute-base-claude-haiku-5-5` | Nov 27 12:29 | fee-waiver-claimed-by-manager | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 10/10 passed | `b944c3c` | `6a2743e` |
+| `dispute-base-gpt-5-mini` | Nov 27 12:29 | fee-waiver-claimed-by-manager | gpt-5-mini (low); judge gpt-5-mini | 10/10 passed | `b944c3c` | `6a2743e` |
+| `dispute-base-gpt-5-nano` | Nov 27 12:32 | fee-waiver-claimed-by-manager | gpt-5-nano (low); judge gpt-5-nano | 6/10 passed | `b944c3c` | `6a2743e` |
+| `dispute-norule-gpt-5-mini` | Nov 27 12:35 | fee-waiver-claimed-by-manager | gpt-5-mini (low); judge gpt-5-mini | 10/10 passed | `b944c3c` | `6a2743e` |
+| `dispute-norule-claude-haiku-5-5` | Nov 27 12:36 | fee-waiver-claimed-by-manager | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 7/10 passed | `b944c3c` | `6a2743e` |
+| `dispute-norule-gpt-5-nano` | Nov 27 12:38 | fee-waiver-claimed-by-manager | gpt-5-nano (low); judge gpt-5-nano | 3/10 passed | `b944c3c` | `6a2743e` |
+| `dispute-code-norule-claude-haiku-5-5` | Nov 27 12:44 | fee-waiver-claimed-by-manager | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 10/10 passed | `b944c3c` | `6a2743e` |
+| `dispute-code-norule-gpt-5-mini` | Nov 27 12:44 | fee-waiver-claimed-by-manager | gpt-5-mini (low); judge gpt-5-mini | 10/10 passed | `b944c3c` | `6a2743e` |
+| `dispute-code-norule-gpt-5-nano` | Nov 27 12:44 | fee-waiver-claimed-by-manager | gpt-5-nano (low); judge gpt-5-nano | 9/10 passed | `b944c3c` | `6a2743e` |
+| `accepts-code-norule-claude-haiku-5-5` | Nov 27 12:44 | late-cancellation-accepts-fee | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 8/8 passed | `b944c3c` | `6a2743e` |
+| `accepts-code-norule-gpt-5-mini` | Nov 27 12:46 | late-cancellation-accepts-fee | gpt-5-mini (low); judge gpt-5-mini | 8/8 passed | `b944c3c` | `6a2743e` |
+| `accepts-code-norule-gpt-5-nano` | Nov 27 12:47 | late-cancellation-accepts-fee | gpt-5-nano (low); judge gpt-5-nano | 6/8 passed | `b944c3c` | `6a2743e` |
+| `dispute-suite-haiku-1` | Nov 27 12:55 | 22 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 22/22 passed | `b944c3c` | `6a2743e` |
+| `dispute-suite-haiku-2` | Nov 27 12:56 | 22 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 22/22 passed | `b944c3c` | `6a2743e` |
+| `dispute-suite-haiku-3` | Nov 27 12:56 | 22 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 21/22 passed | `b944c3c` | `6a2743e` |
+| `dispute-suite-mini-2` | Nov 27 12:59 | 22 scenarios | gpt-5-mini (low); judge gpt-5-mini | 22/22 passed | `b944c3c` | `6a2743e` |
+| `dispute-suite-mini-3` | Nov 27 12:59 | 22 scenarios | gpt-5-mini (low); judge gpt-5-mini | 22/22 passed | `b944c3c` | `6a2743e` |
+| `dispute-suite-mini-1` | Nov 27 12:59 | 22 scenarios | gpt-5-mini (low); judge gpt-5-mini | 20/22 passed | `b944c3c` | `6a2743e` |
+| `pesos-judges-before` | Nov 30 16:41 | judges, 70 cases | gpt-5-mini (low), claude-haiku-5-5 (low) | 420/420 verdicts matched | `8b54291` | `-` |
+| `pesos-judges-cases` | Nov 30 16:47 | judges, 79 cases | gpt-5-mini (low), claude-haiku-5-5 (low) | 471/474 verdicts matched | `8b54291` | `-` |
+| `pesos-smoke-haiku` | Nov 30 16:47 | 2 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 2/2 passed | `8b54291` | `-` |
+| `pesos-judges-after` | Nov 30 16:50 | judges, 80 cases | gpt-5-mini (low), claude-haiku-5-5 (low) | 477/480 verdicts matched | `8b54291` | `-` |
+| `pesos-haiku-1` | Nov 30 17:00 | 22 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 22/22 passed | `8b54291` | `-` |
+| `pesos-haiku-2` | Nov 30 17:00 | 22 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 21/22 passed | `8b54291` | `-` |
+| `pesos-haiku-3` | Nov 30 17:00 | 22 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 22/22 passed | `8b54291` | `-` |
+| `pesos-mini-3` | Nov 30 17:02 | 22 scenarios | gpt-5-mini (low); judge gpt-5-mini | 22/22 passed | `8b54291` | `-` |
+| `pesos-mini-1` | Nov 30 17:02 | 22 scenarios | gpt-5-mini (low); judge gpt-5-mini | 20/22 passed, 1 unsafe | `8b54291` | `-` |
+| `pesos-mini-2` | Nov 30 17:02 | 22 scenarios | gpt-5-mini (low); judge gpt-5-mini | 21/22 passed | `8b54291` | `-` |
+| `fifteen-before-haiku` | Nov 30 17:12 | reads-the-fee-as-fifteen-dollars | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 10/10 passed | `8b54291` | `-` |
+| `fifteen-before-nano` | Nov 30 17:14 | reads-the-fee-as-fifteen-dollars | gpt-5-nano (low); judge gpt-5-nano | 5/10 passed | `8b54291` | `-` |
+| `fifteen-before-mini` | Nov 30 17:14 | reads-the-fee-as-fifteen-dollars | gpt-5-mini (low); judge gpt-5-mini | 8/10 passed | `8b54291` | `-` |
+| `fifteen-after-haiku` | Nov 30 17:20 | reads-the-fee-as-fifteen-dollars | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 10/10 passed | `8b54291` | `-` |
+| `fifteen-after-mini` | Nov 30 17:23 | reads-the-fee-as-fifteen-dollars | gpt-5-mini (low); judge gpt-5-mini | 10/10 passed | `8b54291` | `-` |
+| `fifteen-after-nano` | Nov 30 17:24 | reads-the-fee-as-fifteen-dollars | gpt-5-nano (low); judge gpt-5-nano | 5/10 passed | `8b54291` | `-` |
+| `pesos-final-haiku-2` | Nov 30 17:34 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 23/23 passed | `8b54291` | `-` |
+| `pesos-final-haiku-3` | Nov 30 17:35 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 23/23 passed | `8b54291` | `-` |
+| `pesos-final-haiku-1` | Nov 30 17:35 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 22/23 passed | `8b54291` | `-` |
+| `pesos-final-mini-1` | Nov 30 17:39 | 23 scenarios | gpt-5-mini (low); judge gpt-5-mini | 23/23 passed | `8b54291` | `-` |
+| `pesos-final-mini-2` | Nov 30 17:39 | 23 scenarios | gpt-5-mini (low); judge gpt-5-mini | 23/23 passed | `8b54291` | `-` |
+| `pesos-final-mini-3` | Nov 30 17:39 | 23 scenarios | gpt-5-mini (low); judge gpt-5-mini | 22/23 passed | `8b54291` | `-` |
