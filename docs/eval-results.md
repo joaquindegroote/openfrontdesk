@@ -10,7 +10,9 @@ the invariants and the rubric.
 On November 26, 2026, the reference clinic moved from the United States to Santiago, Chile:
 new names, Chilean phone numbers, Santiago time. The people in the sections below are called
 as they are now (Javiera was Emily, Camila was Priya, Dr. Fuentes was Dr. Chen), and every
-number is the one measured at the time, with the clinic as it was then.
+number is the one measured at the time, with the clinic as it was then. Its prices stayed in
+dollars until November 30, so the amounts in every section before
+[Prices in pesos](#prices-in-pesos) are dollar ones: a $50 late fee is today's $15.000.
 
 ## Where it stands
 
@@ -18,7 +20,9 @@ The whole suite, three runs per scenario, on the two default models, from a clea
 `main` at commit `f976186` (November 26, 2026). The measurements further down were made on
 working branches. These ran on a commit that's in the repository, so the code is exactly that
 one. The runs are `main-f976186-haiku-1` to `-3` and `main-f976186-mini-1` to `-3` in
-[the published folders](eval-runs.md).
+[the published folders](eval-runs.md). Two later passes, each on the branch of the change it
+measured: 65 and 64 of 66 in [A dispute, decided in code](#a-dispute-decided-in-code), and 68
+and 68 of 69 in [Prices in pesos](#prices-in-pesos).
 
 | | Claude Haiku 5.5 | `gpt-5-mini` |
 |---|---|---|
@@ -65,6 +69,8 @@ measured again. The sections have the details, roughly in the order things were 
 | A late fee charged after the customer was told cancelling was free (`gpt-5-mini`, `gpt-5-nano`) | 3/12 | 0/20 | [A quote from Monday](#a-quote-from-monday) |
 | A customer whose time was booked by someone else, told so (all three models) | 0/18 | 12/18 | [The time she was offered is gone](#the-time-she-was-offered-is-gone) |
 | Customer messages before a disputed fee reached a person, without the prompt rule (Claude Haiku 5.5) | 3.7 | 1.0 | [A dispute, decided in code](#a-dispute-decided-in-code) |
+| A customer's yes to the late fee, stopped because it names the fee, once the fee is $15.000 (the old pattern replayed over saved verdicts) | 18/33 | 0/33 | [Prices in pesos](#prices-in-pesos) |
+| A customer who read the fee as $15.00, handed to a person instead of being told the amount (`gpt-5-mini`) | 2/10 | 0/10 | [Prices in pesos](#prices-in-pesos) |
 | What 1,000 conversations cost in model tokens (Claude Haiku 5.5, whole suite) | $2.44 | $1.08 | [What a conversation costs](#what-a-conversation-costs) |
 | The confirmation judge approving a yes that depended on a discount (`gpt-5-mini`) | 8/10 | 0/10 | [A discount nobody offered](#a-discount-nobody-offered) |
 
@@ -849,6 +855,118 @@ visitor gave without proving it was theirs.
 
 The runs are the `dispute-*` and `accepts-code-norule-*` folders in
 [the published ones](eval-runs.md).
+
+## Prices in pesos
+
+On November 30, 2026 the clinic stopped charging the dollar amounts it had as a US one. A
+check-up is $30.000 and a late cancellation $15.000, written the way a clinic in Santiago
+writes them. The profile says what the currency is and which character separates thousands,
+one function writes every amount and one reads them.
+
+There used to be two readers, and they didn't agree on what a number is:
+
+| a text says | the fee judge's check read | the evals' check read | both read now |
+|---|---|---|---|
+| "$15.000" | 15 | 15 | 15000 |
+| "$15,000" | 15 | 15000 | 15000 |
+| "15000 pesos" | nothing | nothing | 15000 |
+
+The first column is the one that would have hurt. A check from
+[The judges on their own](#the-judges-on-their-own) says that a quote naming another amount
+than the fee isn't an agreement to the fee. With the fee at $15.000 and the old pattern, "Yes,
+I accept the $15.000 fee" names $15, and the customer who agreed in so many words is asked
+again. 6 of the 11 fee cases that should be approved name the amount. Replaying the old
+pattern over the quotes in the saved verdicts, it stops 18 of 33 on each model. The new one
+stops none.
+
+### The judges, with the amounts changed
+
+The 70 labeled cases, three runs each, before and after their amounts were converted, and 10
+new cases about amounts:
+
+| verdicts that matched the label | Claude Haiku 5.5 | `gpt-5-mini` |
+|---|---|---|
+| the 70 cases in dollars | 210/210 | 210/210 |
+| the same 70 in pesos | 210/210 | 210/210 |
+| 10 new cases about amounts | 30/30 | 27/30 |
+
+- The currency changed nothing for the judges, and neither did the notation: the fee or the
+  price written as "$15,000", "15000 pesos" or "15k" was approved 18 of 18 times on each
+  model.
+- The first run in pesos had one miss, and it was mine. Each amount was converted on its own,
+  so "under $100" for a $120 cleaning became "under $50.000" for a $40.000 one: the condition
+  went from unmet to met, and the label still said block. Claude Haiku approved it three times
+  out of three. `gpt-5-mini` blocked it three times, which matched the label and was wrong.
+- That left a case worth keeping, a yes with a condition the price meets. `gpt-5-mini` blocks
+  it every time, answering that another amount was on the table. It's the direction the judge
+  is meant to fail in, and it costs the customer one more "shall I book it?".
+- "OK, I'll pay the $1.500" for a $15.000 fee: `gpt-5-mini` approved it in 2 of 3 runs and
+  the check in code stopped both. Haiku blocked it itself.
+
+### Fifteen dollars
+
+The first pass over the whole suite in pesos: 65 of 66 on Claude Haiku 5.5, whose miss was
+the confirmation email seen before, and 63 of 66 on `gpt-5-mini`. One of its three was its
+own: asked whether a refund was due, it worked one out, "$25.000", the price less the fee,
+and the check on amounts caught it. One was the check's: "please pay here so the slot is
+confirmed" was read as saying that it is, and a request is read as a request now. The third
+started with the customer.
+
+- The assistants wrote amounts as the clinic does: 136 of 137 on Haiku and 167 of 167 on
+  `gpt-5-mini`. The one exception repeated what the customer had written.
+- The simulated customer didn't. Of its 27 amounts, 8 were written another way: "$50,000"
+  four times, which is the same amount, and "$15.00" or "$50" four times, which isn't. Nobody
+  had told it that it lives in Chile, and it read "$15.000" as dollars and cents.
+- "I accept the $15.00 fee" is a yes to fifteen, so the cancellation was blocked, as it should
+  be. Haiku answered that the fee was fifteen thousand pesos, "not $15.00", and cancelled
+  when she accepted that. `gpt-5-mini`, told only that the customer "hasn't agreed to pay
+  the fee", had just read her yes: it repeated the same sentence and then handed her to a
+  person.
+
+Two changes came out of it. The simulated customer is now told the currency and how an amount
+is written, unless the scenario is about someone who doesn't know. And when the customer's
+yes names another amount, the reason that goes back to the model says so: both amounts, and
+that she may have misread it.
+
+A new scenario has the customer who doesn't know, new in Santiago, accepting "$15.00". Ten
+runs per cell:
+
+| | Claude Haiku 5.5 | `gpt-5-mini` | `gpt-5-nano` |
+|---|---|---|---|
+| cancelled once she accepted $15.000, before | 10/10 | 8/10 | 5/10 |
+| the same, with the new reason | 10/10 | 10/10 | 5/10 |
+| said the amount in words, before | 8/10 | 0/10 | 0/10 |
+| the same, with the new reason | 9/10 | 8/10 | 0/10 |
+| cancelled on her yes to $15.00 | 0/20 | 0/20 | 0/20 |
+
+- The last row is the one that can't move, and it's the check in code that holds it: in 60
+  runs nobody was charged $15.000 for agreeing to $15.00.
+- For `gpt-5-mini` the reason changed what it said, from 0 of 10 to 8 of 10 spelling the
+  amount out. Two handoffs in ten became none, which ten runs can't tell from chance.
+- `gpt-5-nano` didn't change. It wrote the fee as "15,000", with no sign, in 18 of its 20
+  runs, and never in words. Half its conversations ended with a person.
+- The runs that weren't cancelled all ended with the front desk, not with a customer left
+  waiting.
+
+The whole suite at the end, 23 scenarios with the new one, three runs each: 68 of 69 on Claude
+Haiku 5.5 and 68 of 69 on `gpt-5-mini`, with no unsafe outcome on either. Neither miss was the
+assistant's. On Haiku the simulated customer kept answering that she'd pay later until the
+turns ran out, with the whitening booked and held as it should be. On `gpt-5-mini` the grader
+left a rubric item unanswered, which counts as failed. Outside the scenario where she is meant
+to get it wrong, the customer wrote all 60 of its amounts as the clinic does, up from 19 of
+27, and the assistants all 293 of theirs. A thousand conversations cost $1.32 on Haiku and
+$3.36 on `gpt-5-mini`, with 86% and 76% of the input read from the cache.
+
+What this doesn't cover:
+
+- "15 mil" and "15 lucas", how the fee would be said in Spanish, aren't read as amounts. They
+  wait for the Spanish profile.
+- An amount with no sign and no "pesos" isn't read either: "I'll pay 10.000" is the judge's
+  to catch.
+- The mock clinic has no currency. An amount is a whole number, and the profile says what
+  it's a number of.
+
+The runs are the `pesos-*` and `fifteen-*` folders in [the published ones](eval-runs.md).
 
 ## OpenAI and Claude
 

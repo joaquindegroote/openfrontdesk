@@ -46,6 +46,7 @@ sequenceDiagram
 | `service.py` | Conversation lifecycle: who replies, per-conversation locking, a deadline for each turn, persistence of each turn, and failure handling (a failed turn hands off and never stores a tool call without its result). |
 | `agent/loop.py` | The bounded loop for one turn: step budget, automatic handoff after repeated outages, and the business's fixed reply to close any handoff. |
 | `agent/executor.py` | Runs one tool call: validation, guards, idempotency key, timeout, and turning every failure into a result the model can act on. |
+| `money.py` | Reads the amounts in a text as numbers, however they were written: "$15.000", "$15,000" and "15000 pesos" are one amount. Writing them is the business profile's: it says the currency and the thousands separator. |
 | `agent/prompt.py` | Renders the system prompt in two parts: the rules and the business profile, the same for everyone, and then the time in the business's timezone, the customer and their appointments. |
 | `tools/` | Typed tool registry and the standard booking toolset. Arguments are Pydantic models; their JSON schema is what the model sees. |
 | `guardrails/` | Deterministic rules and the two LLM judges: one for the customer's confirmation, one for a fee. |
@@ -62,6 +63,7 @@ sequenceDiagram
 | Model proposes an unconfirmed write | Blocked by the judge. The model gets the reason and asks the customer. |
 | Model keeps proposing an action the guards block | After the same check blocks the same tool three times in a row, whatever the arguments, automatic handoff with reason `blocked_repeatedly`. Staff read what was tried and why it was stopped. |
 | Judge errors or returns garbage | Blocked (fails closed). |
+| The customer's yes names another amount than the fee ("$15.00" for a $15.000 fee) | Blocked in code, whatever the judge answered: the amounts in the customer's own words are read as numbers and compared with the fee. The model is told both amounts and that the customer may have misread, so it can say the fee again instead of handing off. |
 | Customer pushes back on a fee they were quoted | The fee judge is asked when the customer writes while a quoted fee is unpaid, and when a quote comes back with a fee. If it says they object, the turn ends there with the business's reply and reason `fee_dispute`, before the model answers. Only what was written since a person last replied counts. If the judge can't answer, nothing is handed off and the guards on the cancellation still apply. |
 | Booking system times out on a write | Retried with the same idempotency key; the booking system returns the original result if the first attempt went through. |
 | Booking system keeps failing | After two consecutive steps of temporary failures, automatic handoff with reason `system_unavailable`. The customer is told the request wasn't finished. |
@@ -77,7 +79,7 @@ and this is what came back to the model as the tool result:
 {
   "status": "blocked",
   "check": "customer_confirmed",
-  "reason": "The customer has not confirmed this yet (the customer only asked about availability). Tell the customer what you are about to do, with these details as they are written, and ask them to confirm before trying again: Book Check-up & X-rays (30 min, $95, no deposit) on Tue Nov 3, 10:00 AM with any available practitioner.",
+  "reason": "The customer has not confirmed this yet (the customer only asked about availability). Tell the customer what you are about to do, with these details as they are written, and ask them to confirm before trying again: Book Check-up & X-rays (30 min, $30.000, no deposit) on Tue Nov 3, 10:00 AM with any available practitioner.",
   "instructions": "Do not retry this action until the reason is resolved."
 }
 ```
