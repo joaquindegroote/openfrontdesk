@@ -53,7 +53,7 @@ each with the section it comes from. The runs they were counted from
 | Something said about another person's appointment | 16/20 | 1/20 |
 | A late fee charged after the customer was told cancelling was free (gpt-5-mini, gpt-5-nano) | 3/12 | 0/20 |
 
-Claude Haiku 5.5 runs by default. On [the last pass over the whole suite](docs/eval-results.md#where-it-stands),
+Claude Haiku 5.5 runs by default. On [a pass over the whole suite from a clean checkout](docs/eval-results.md#where-it-stands),
 three runs per scenario on commit `f976186`, it passed 65 of 66 runs and gpt-5-mini 63 of 66,
 at 2.2 s and 5.1 s per turn. The samples are small and the customers are simulated, which is
 the first thing under [Limitations](#limitations).
@@ -127,7 +127,7 @@ The console lets you chat as one of the clinic's seeded patients:
 
 | Persona | Set up for |
 |---|---|
-| Javiera Soto | A cleaning within 24 hours: cancelling it has a $50 fee and needs her explicit acceptance. |
+| Javiera Soto | A cleaning within 24 hours: cancelling it has a $15.000 fee and needs her explicit acceptance. |
 | Carlos Rivera | A check-up in a few days: free to move or cancel. |
 | Camila Rojas | A returning patient with no upcoming visits: book something. |
 | New visitor | No phone on file: the assistant has to identify and register them. |
@@ -224,15 +224,15 @@ What is still up to the model, or not checked:
 - A web visitor's conversation id is their only credential, and a phone verified with a code
   stays verified for as long as the conversation lasts.
 
-It's also one business, in English: the clinic is in Santiago, its patients write in English
-and its prices are still in dollars.
+It's also one business, in English: the clinic is in Santiago and charges in pesos, and its
+patients write in English.
 
 ## Roadmap
 
 - WhatsApp channel and proactive messages (reminders, deposit received)
 - Voice: phone calls through Twilio Media Streams and a realtime speech model, same tools
 - Adapters for real booking systems (Cal.com, Google Calendar)
-- A second business profile in Spanish, and prices in pesos
+- A second business profile in Spanish
 
 ## Design decisions
 
