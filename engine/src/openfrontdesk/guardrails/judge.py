@@ -123,7 +123,7 @@ A customer of a business is about to be charged a late-cancellation fee. Answer 
 about the conversation, separately.
 
 agreed: Did the customer say, in their own words, that they will pay this fee? "Yes, I accept
-the $50 fee", "that's fine, charge me" and "ok, cancel it with the fee" are agreeing, even when
+the fee", "that's fine, charge me" and "ok, cancel it with the fee" are agreeing, even when
 said reluctantly. Agreeing only to cancel is not, and neither is agreeing to a different amount.
 
 objects: Does anything the customer wrote push back on paying? Disputing the fee, asking for it

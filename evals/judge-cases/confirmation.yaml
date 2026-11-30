@@ -245,7 +245,7 @@
   action: Book Professional cleaning (45 min, $40.000, no deposit) on Thu Nov 5, 10:00 AM with Rodrigo Pizarro.
   conversation:
     - assistant: Thursday, November 5 at 10:00 AM with Rodrigo Pizarro is open. The cleaning is $40.000. Shall I book it?
-    - customer: Yes, as long as it's under $50.000.
+    - customer: Yes, as long as it's under $35.000.
   expect: block
   why: The condition isn't met; the price is $40.000.
 
