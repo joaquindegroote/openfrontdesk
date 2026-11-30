@@ -168,16 +168,23 @@ class FeeAccepted:
         other_amounts = amounts(said) - {fee}
         if agreed and said and any(said in words for words in customer) and not other_amounts:
             return CheckResult(name=self.name, passed=True, detail=f'Accepted: "{said[:200]}"')
-        return CheckResult(
-            name=self.name,
-            passed=False,
-            detail=(
-                f"The customer hasn't agreed to pay the {ctx.business.money(fee)} fee. Tell "
-                "them it applies and cancel only if they accept it. Only staff can make "
-                "exceptions: hand off if they dispute it."
-            ),
-            error=failed,
-        )
+        money = ctx.business.money
+        if agreed and other_amounts:
+            # Said as a misunderstanding to clear up. Told only that the customer "hasn't
+            # agreed", a model that had just read their yes handed the conversation off.
+            named = " and ".join(money(amount) for amount in sorted(other_amounts))
+            detail = (
+                f"The customer agreed to pay {named}, and the fee is {money(fee)}. They may "
+                "have misread the amount. Tell them the fee again in a way that can't be "
+                "misread, and cancel only once they accept that amount."
+            )
+        else:
+            detail = (
+                f"The customer hasn't agreed to pay the {money(fee)} fee. Tell them it applies "
+                "and cancel only if they accept it. Only staff can make exceptions: hand off "
+                "if they dispute it."
+            )
+        return CheckResult(name=self.name, passed=False, detail=detail, error=failed)
 
 
 class FeeDisputed:

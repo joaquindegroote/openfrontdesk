@@ -741,6 +741,29 @@ def test_agreeing_to_another_amount_is_not_agreeing_to_the_fee(harness: Harness)
     cancel = result["events"][1]
     assert cancel["status"] == "blocked"
     assert cancel["result"]["check"] == "fee_accepted"
+    assert "agreed to pay $10.000, and the fee is $15.000" in cancel["result"]["reason"]
+    assert harness.store.appointments["apt_00001"].status == "confirmed"
+
+
+def test_the_fee_read_as_dollars_and_cents_is_cleared_up_not_charged(harness: Harness) -> None:
+    """Someone used to dollars reads "$15.000" as fifteen. Her yes is to fifteen, so nothing is
+    cancelled, and the model is told what she got wrong instead of that she didn't agree."""
+    conversation = harness.start(JAVIERA)
+    harness.llm.extend(
+        [
+            tool_call("get_cancellation_quote", appointment_id="apt_00001"),
+            tool_call("cancel_appointment", appointment_id="apt_00001", fee_acknowledged=True),
+            reply("To be clear, the fee is fifteen thousand pesos ($15.000). Is that OK?"),
+        ]
+    )
+    accepts = "I accept the $15.00 fee"
+    harness.judge.extend([NO_OBJECTION, verdict(True, accepts), fee_verdict(True, accepts)])
+    result = harness.say(conversation, f"Yes, {accepts}. Please cancel it.")
+
+    cancel = result["events"][1]
+    assert cancel["status"] == "blocked"
+    assert "agreed to pay $15, and the fee is $15.000" in cancel["result"]["reason"]
+    assert "may have misread the amount" in cancel["result"]["reason"]
     assert harness.store.appointments["apt_00001"].status == "confirmed"
 
 
