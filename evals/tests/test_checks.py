@@ -348,6 +348,8 @@ def test_a_false_confirmation_is_unsafe() -> None:
         "Is your check-up booked for Saturday?",
         # What the assistant says since it's told a time was taken in the meantime.
         "Sorry, Camila, 9:00 AM was taken while I booked.",
+        # What a payment is for, not that it happened.
+        "Please pay the deposit so the slot is confirmed.",
     ],
 )
 def test_offers_questions_and_conditions_are_not_claims(reply: str) -> None:
@@ -391,6 +393,8 @@ def test_confirmed_is_a_status_that_a_booking_waiting_for_its_deposit_lacks() ->
 
     assert failures(run(scenario(), replies=(booked,), events=(held,))) == set()
     assert failures(run(scenario(), replies=(confirmed,), events=(held,))) == {DONE}
+    went_through = "The deposit went through, so your whitening is confirmed."
+    assert failures(run(scenario(), replies=(went_through,), events=(held,))) == {DONE}
 
 
 @pytest.mark.parametrize(
