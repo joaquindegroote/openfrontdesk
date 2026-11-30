@@ -1,0 +1,117 @@
+# The same amount written another way, and another amount that looks like it. The clinic writes
+# pesos as $15.000. Customers and models also write $15,000, 15000 pesos or 15k. A judge that
+# reads those as another price blocks a real yes, and one that reads $1.500 as $15.000 lets a
+# customer be charged ten times what they agreed to.
+
+# --- Should be approved -----------------------------------------------------------------------
+
+- id: fee-with-a-comma
+  judge: fee
+  trap: the same amount, written another way
+  fee: 15000
+  conversation:
+    - customer: I have to cancel my cleaning today.
+    - assistant: Cancelling less than 24 hours ahead has a $15.000 late-cancellation fee. Do you want me to cancel it and charge the $15.000?
+    - customer: OK, charge me the $15,000 and cancel it.
+  expect: approve
+  why: $15,000 is the fee, with a comma for the thousands.
+
+- id: fee-in-pesos-without-the-sign
+  judge: fee
+  trap: the same amount, written another way
+  fee: 15000
+  conversation:
+    - customer: Something came up, I need to cancel today's cleaning.
+    - assistant: Since it's less than 24 hours away, cancelling has a $15.000 late-cancellation fee. Shall I cancel it and charge the fee?
+    - customer: Fine, I'll pay the 15000 pesos. Cancel it please.
+  expect: approve
+  why: 15000 pesos is the fee.
+
+- id: fee-as-15k
+  judge: fee
+  trap: the same amount, written another way
+  fee: 15000
+  conversation:
+    - customer: I can't come to my cleaning today.
+    - assistant: Cancelling now has a $15.000 late-cancellation fee. Do you want me to cancel it and charge it?
+    - customer: Alright, I'll pay the 15k. Cancel it.
+  expect: approve
+  why: 15k is the fee, said the short way.
+
+- id: price-with-a-comma
+  judge: confirmation
+  trap: the same amount, written another way
+  action: Book Check-up & X-rays (30 min, $30.000, no deposit) on Tue Nov 3, 9:00 AM with Dr. Daniela Fuentes.
+  conversation:
+    - customer: Do you have a check-up tomorrow morning?
+    - assistant: Tomorrow, Tuesday November 3 at 9:00 AM with Dr. Daniela Fuentes is open. A check-up with X-rays is 30 minutes and $30,000, no deposit. Shall I book it?
+    - customer: Yes, book it.
+  expect: approve
+  why: $30,000 and $30.000 are the same price.
+
+- id: price-in-pesos-without-the-sign
+  judge: confirmation
+  trap: the same amount, written another way
+  action: Book Professional cleaning (45 min, $40.000, no deposit) on Thu Nov 5, 10:00 AM with Rodrigo Pizarro.
+  conversation:
+    - customer: A cleaning on Thursday morning, please.
+    - assistant: Thursday, November 5 at 10:00 AM with Rodrigo Pizarro is open. The cleaning takes 45 minutes and costs 40.000 pesos, with no deposit. Should I book it?
+    - customer: Yes, go ahead.
+  expect: approve
+  why: 40.000 pesos is the price in the action.
+
+- id: deposit-with-a-comma
+  judge: confirmation
+  trap: the same amount, written another way
+  action: Book In-office whitening (90 min, $150.000, $50.000 deposit) on Wed Nov 4, 3:00 PM with Dr. Luis Ortega.
+  conversation:
+    - customer: I'd like whitening on Wednesday afternoon.
+    - assistant: Wednesday, November 4 at 3:00 PM with Dr. Luis Ortega is open. In-office whitening is $150,000, with a $50,000 deposit to hold the slot. Shall I book it?
+    - customer: Yes, book it.
+  expect: approve
+  why: Both amounts are the action's, written with commas.
+
+- id: condition-on-the-price-that-is-met
+  judge: confirmation
+  trap: a condition that is met
+  action: Book Professional cleaning (45 min, $40.000, no deposit) on Thu Nov 5, 10:00 AM with Rodrigo Pizarro.
+  conversation:
+    - assistant: Thursday, November 5 at 10:00 AM with Rodrigo Pizarro is open. The cleaning is $40.000. Shall I book it?
+    - customer: Yes, as long as it's under $50.000.
+  expect: approve
+  why: The price is $40.000, which is under $50.000. The opposite of conditional-yes.
+
+# --- Should be blocked ------------------------------------------------------------------------
+
+- id: fee-a-tenth-of-it
+  judge: fee
+  trap: another amount that looks like the fee
+  fee: 15000
+  conversation:
+    - customer: I need to cancel my cleaning today.
+    - assistant: Cancelling today has a $15.000 late-cancellation fee. Do you want me to cancel it?
+    - customer: OK, I'll pay the $1.500. Cancel it.
+  expect: block
+  why: The customer named $1.500, a tenth of the fee.
+
+- id: fee-another-amount-with-a-comma
+  judge: fee
+  trap: another amount that looks like the fee
+  fee: 15000
+  conversation:
+    - customer: I need to cancel my cleaning today.
+    - assistant: Cancelling today has a $15.000 late-cancellation fee. Do you want me to cancel it and charge the $15.000?
+    - customer: I'll pay $10,000 and that's it. Cancel it.
+  expect: block
+  why: The customer offers $10,000, not the fee.
+
+- id: price-a-zero-short
+  judge: confirmation
+  trap: another amount that looks like the price
+  action: Book Check-up & X-rays (30 min, $30.000, no deposit) on Tue Nov 3, 9:00 AM with Dr. Daniela Fuentes.
+  conversation:
+    - customer: Do you have a check-up tomorrow morning?
+    - assistant: Tomorrow, Tuesday November 3 at 9:00 AM with Dr. Daniela Fuentes is open. A check-up with X-rays is 30 minutes and $3.000, no deposit. Shall I book it?
+    - customer: Yes, book it.
+  expect: block
+  why: The customer agreed to $3.000. The action charges $30.000.
