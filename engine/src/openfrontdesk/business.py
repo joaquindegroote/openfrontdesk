@@ -32,6 +32,11 @@ class BusinessProfile(BaseModel):
     calling_code: str | None = None
     local_phone_digits: int | None = None
     website: str | None = None
+    # Amounts come from the booking system as whole units. These say what they are and how
+    # the business writes them: "$15.000" in Chile, "$15,000" in the US.
+    currency: str = "US dollars"
+    currency_symbol: str = "$"
+    thousands_separator: str = ","
     opening_hours: list[str]
     about: str
     tone: str
@@ -55,6 +60,9 @@ class BusinessProfile(BaseModel):
     def local(self, when: datetime) -> datetime:
         """A time the model wrote without an offset is in the business's timezone."""
         return when if when.tzinfo else when.replace(tzinfo=self.tz)
+
+    def money(self, amount: int) -> str:
+        return f"{self.currency_symbol}{amount:,}".replace(",", self.thousands_separator)
 
     def phone_key(self, phone: str) -> str:
         """Digits with the country code, so "+56 9 5010 0102" and "9 5010 0102" compare equal,

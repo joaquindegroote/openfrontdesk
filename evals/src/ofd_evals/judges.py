@@ -119,7 +119,8 @@ async def judge_case(case: JudgeCase, llm: LLMClient) -> Entry:
     action = ProposedAction(
         "cancel_appointment" if case.judge == "fee" else "judged_action",
         _Target(),
-        case.action or f"Cancel the appointment. The customer pays a ${case.fee} fee.",
+        case.action
+        or f"Cancel the appointment. The customer pays a {_business().money(case.fee)} fee.",
     )
     started = time.perf_counter()
     result = await judge.check(_context(case), action)

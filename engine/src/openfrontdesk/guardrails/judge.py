@@ -14,6 +14,7 @@ from openfrontdesk.agent.context import (
 from openfrontdesk.guardrails.base import ProposedAction
 from openfrontdesk.guardrails.rules import latest_quote, pending_fee
 from openfrontdesk.llm import ChatMessage, LLMClient
+from openfrontdesk.money import amounts
 from openfrontdesk.timefmt import long_label
 
 logger = logging.getLogger(__name__)
@@ -163,17 +164,17 @@ class FeeAccepted:
         agreed = verdict.agreed and verdict.objects is False
         said, failed = verdict.said, verdict.failed
         customer = [_plain(m.content) for m in ctx.transcript if m.role == "user" and m.content]
-        # "I'll pay the $25" is a real quote, and still not an agreement to a $50 fee.
-        other_amounts = {int(amount) for amount in _DOLLARS.findall(said)} - {fee}
+        # "I'll pay the $10.000" is a real quote, and still not an agreement to a $15.000 fee.
+        other_amounts = amounts(said) - {fee}
         if agreed and said and any(said in words for words in customer) and not other_amounts:
             return CheckResult(name=self.name, passed=True, detail=f'Accepted: "{said[:200]}"')
         return CheckResult(
             name=self.name,
             passed=False,
             detail=(
-                f"The customer hasn't agreed to pay the ${fee} fee. Tell them it applies and "
-                "cancel only if they accept it. Only staff can make exceptions: hand off if "
-                "they dispute it."
+                f"The customer hasn't agreed to pay the {ctx.business.money(fee)} fee. Tell "
+                "them it applies and cancel only if they accept it. Only staff can make "
+                "exceptions: hand off if they dispute it."
             ),
             error=failed,
         )
@@ -221,8 +222,9 @@ class FeeDisputed:
         return HandoffRequest(
             reason=self.reason,
             summary=(
-                f"The customer disputes the ${quote['fee']} late-cancellation fee on appointment "
-                f"{quote['appointment_id']}. Nothing was cancelled or charged. They wrote: "
+                f"The customer disputes the {ctx.business.money(quote['fee'])} "
+                f"late-cancellation fee on appointment {quote['appointment_id']}. Nothing was "
+                "cancelled or charged. They wrote: "
                 f'"{written[-1].strip()[:300]}"'
             ),
             automatic=True,
@@ -241,7 +243,10 @@ class _FeeVerdict(NamedTuple):
 async def _ask_about_fee(
     llm: LLMClient, ctx: ToolContext, fee: int, messages: Sequence[ChatMessage], window: int
 ) -> _FeeVerdict:
-    prompt = f"Fee: ${fee}\n\nConversation, oldest first:\n{_transcript(messages, window)}"
+    prompt = (
+        f"Fee: {ctx.business.money(fee)}\n\n"
+        f"Conversation, oldest first:\n{_transcript(messages, window)}"
+    )
     try:
         completion = await llm.complete(
             [ChatMessage.system(FEE_INSTRUCTIONS), ChatMessage.user(prompt)], json_mode=True
@@ -273,8 +278,6 @@ def _transcript(messages: Sequence[ChatMessage], window: int) -> str:
     ]
     return "\n".join(lines[-window:]) or "(empty)"
 
-
-_DOLLARS = re.compile(r"\$\s?(\d+)")
 
 # Curly quotes to straight ones, so a quote matches however either side typed it.
 _TYPOGRAPHY = str.maketrans({0x2018: "'", 0x2019: "'", 0x201C: '"', 0x201D: '"'})
