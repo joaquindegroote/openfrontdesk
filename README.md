@@ -54,8 +54,8 @@ each with the section it comes from. The runs they were counted from
 | A late fee charged after the customer was told cancelling was free (gpt-5-mini, gpt-5-nano) | 3/12 | 0/20 |
 
 Claude Haiku 5.5 runs by default. On [a pass over the whole suite from a clean checkout](docs/eval-results.md#where-it-stands),
-three runs per scenario on commit `f976186`, it passed 65 of 66 runs and gpt-5-mini 63 of 66,
-at 2.2 s and 5.1 s per turn. The samples are small and the customers are simulated, which is
+three runs per scenario on commit `aee58e2`, it passed 68 of 69 runs and gpt-5-mini 66 of 69,
+at 2.6 s and 6.3 s per turn. The samples are small and the customers are simulated, which is
 the first thing under [Limitations](#limitations).
 
 ## Why I built this

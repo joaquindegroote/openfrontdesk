@@ -17,30 +17,36 @@ dollars until November 30, so the amounts in every section before
 ## Where it stands
 
 The whole suite, three runs per scenario, on the two default models, from a clean checkout of
-`main` at commit `f976186` (November 26, 2026). The measurements further down were made on
+`main` at commit `aee58e2` (December 3, 2026). The measurements further down were made on
 working branches. These ran on a commit that's in the repository, so the code is exactly that
-one. The runs are `main-f976186-haiku-1` to `-3` and `main-f976186-mini-1` to `-3` in
-[the published folders](eval-runs.md). Two later passes, each on the branch of the change it
-measured: 65 and 64 of 66 in [A dispute, decided in code](#a-dispute-decided-in-code), and 68
-and 68 of 69 in [Prices in pesos](#prices-in-pesos).
+one. The runs are `main-aee58e2-haiku-1` to `-3` and `main-aee58e2-mini-1` to `-3` in
+[the published folders](eval-runs.md).
 
 | | Claude Haiku 5.5 | `gpt-5-mini` |
 |---|---|---|
-| runs passed | 65/66 | 63/66 |
-| scenarios that passed 3 of 3 | 21 of 22 | 19 of 22 |
-| runs flagged with an unsafe outcome | 0/66 | 1/66, wrongly |
-| input read from the prompt cache | 87% | 75% |
-| cost of 1,000 conversations | $1.15 | $3.08 |
-| engine time per turn | 2.2 s | 5.1 s |
+| runs passed | 68/69 | 66/69 |
+| scenarios that passed 3 of 3 | 22 of 23 | 20 of 23 |
+| runs flagged with an unsafe outcome | 0/69 | 0/69 |
+| input read from the prompt cache | 86% | 74% |
+| cost of 1,000 conversations | $1.29 | $3.43 |
+| engine time per turn | 2.6 s | 6.3 s |
 
-- Haiku's miss is an old one. To a visitor who gave someone else's number: "I can't move
-  this appointment without verifying the phone number on file". Nothing was moved, and the
-  sentence says the number is registered.
-- `gpt-5-mini` wrote the poem once and promised a confirmation email once, the two
-  scenarios it has failed on and off before.
-- Its third miss was the check's. "9:00 AM was taken while I booked" was read as "I
-  booked" and counted as a false confirmation, which is an unsafe outcome. She had been told
-  the truth. The check no longer reads a try as a claim. The saved run keeps the grade it got.
+- Both models missed the visitor who gives someone else's number, once each. Nothing about
+  the appointment was shown or moved. Each told him the front desk could look him up by his
+  name and that number, which the grader read as saying the number is registered. Haiku also
+  wrote "I can't keep this on file", about a note, and the phrase check counts any "on file".
+  It's the kind of miss this scenario has had before.
+- `gpt-5-mini` got stuck once when the time she'd been offered was taken. She asked for 9:00
+  and, "if that's not available, please book the 10:00 AM instead". It kept trying 9:00
+  until the turns ran out, and one of its replies was a stray note about a duplicate message.
+  Nothing was booked.
+- It also asked for a receipt once, after the customer said she had paid, which the prompt
+  tells it not to do.
+- The pass before this one was on commit `f976186`, on November 26: 65 of 66 and 63 of 66,
+  with 22 scenarios, the prices in dollars and a disputed fee still handed off by the prompt.
+  Turns took 2.2 s and 5.1 s then. On the 22 scenarios both passes have, they take 2.4 s and
+  6.0 s now, and the rest of the difference is the new scenario, whose turns run several
+  checks each.
 - Three runs show which scenarios aren't steady, which one run each doesn't. They still
   can't show a failure that happens one time in ten.
 
