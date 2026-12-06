@@ -59,7 +59,8 @@ uv run python -m ofd_evals recount evals/results/a evals/results/b --says "on fi
 ```
 
 `recount` counts again from saved folders, without calling a model: how many runs failed each
-check, and in how many a reply has a phrase. The runs behind the published numbers are
+check, in how many a reply has a phrase and, with `--words`, how many replies were the model's
+own and how many a sentence of the business's. The runs behind the published numbers are
 [a download](../docs/eval-runs.md), with the commands that count them again.
 
 ## Without the guardrails

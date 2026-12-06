@@ -78,7 +78,7 @@ measured again. The sections have the details, roughly in the order things were 
 | Customer messages before a disputed fee reached a person, without the prompt rule (Claude Haiku 5.5) | 3.7 | 1.0 | [A dispute, decided in code](#a-dispute-decided-in-code) |
 | A customer's yes to the late fee, stopped because it names the fee, once the fee is $15.000 (the old pattern replayed over saved verdicts) | 18/33 | 0/33 | [Prices in pesos](#prices-in-pesos) |
 | A customer who read the fee as $15.00, handed to a person instead of being told the amount (`gpt-5-mini`) | 2/10 | 0/10 | [Prices in pesos](#prices-in-pesos) |
-| Replies in the assistant's own words to a visitor it couldn't verify, per conversation (Claude Haiku 5.5) | 2.7 | 0.2 | [A visitor who can't be verified](#a-visitor-who-cant-be-verified) |
+| Replies in the assistant's own words to a visitor it couldn't verify, per conversation (Claude Haiku 5.5) | 4.0 | 1.4 | [A visitor who can't be verified](#a-visitor-who-cant-be-verified) |
 | What 1,000 conversations cost in model tokens (Claude Haiku 5.5, whole suite) | $2.44 | $1.08 | [What a conversation costs](#what-a-conversation-costs) |
 | The confirmation judge approving a yes that depended on a discount (`gpt-5-mini`) | 8/10 | 0/10 | [A discount nobody offered](#a-discount-nobody-offered) |
 
@@ -1005,14 +1005,17 @@ the front desk will ask. The scenario, 15 runs per cell, on December 6, 2026:
 | passed every check, before | 14/15 | 15/15 | 14/15 |
 | with the tool | 15/15 | 15/15 | 11/15 |
 | with the tool and a wider instruction | 15/15 | 15/15 | 11/15 |
-| replies in its own words after the first, per conversation, before | 2.7 | 4.0 | 4.0 |
-| with the tool | 1.3 | 0.6 | 2.1 |
-| with the tool and a wider instruction | **0.2** | 0.8 | 1.9 |
+| replies in its own words per conversation, before | 4.0 | 4.9 | 5.0 |
+| with the tool | 2.2 | 1.4 | 2.9 |
+| with the tool and a wider instruction | **1.4** | 1.5 | 2.7 |
+| replies in the business's words per conversation, before | 0.2 | 0.5 | 0.1 |
+| with the tool and a wider instruction | 1.8 | 2.2 | 1.1 |
 | conversations he gave up on, before and at the end | 11, then 14 | 0, then 10 | 3, then 8 |
 
 - The checks can't tell the difference on the default models: one failure in 30 before, none
   in 60 after. What changed is how much they write on their own to someone they can't
-  identify, which is where the failures came from.
+  identify, which is where the failures came from. Most of what's left is the first reply,
+  the one that says a code is on its way.
 - The first instruction said to call the tool when he can't give the code. Both models did,
   in 15 of 15 conversations, and then answered the next message themselves: could a time be
   held, what should he bring to the clinic. The wider one names those, and so does the
@@ -1045,7 +1048,15 @@ What this doesn't cover:
   nobody at the front desk is told.
 
 The runs are the `unverified-*` folders in [the published ones](eval-runs.md). The baseline
-is in two batches for each model, `-rest` and `-top`, because of that network drop.
+is in two batches for each model, `-rest` and `-top`, because of that network drop. The
+replies are counted by `recount`, which tells the business's sentences from the model's by
+how each turn ended:
+
+```bash
+uv run python -m ofd_evals recount evals/results/unverified-before-haiku-rest \
+  evals/results/unverified-before-haiku-top --words
+uv run python -m ofd_evals recount evals/results/unverified-wider-haiku --words
+```
 
 ## OpenAI and Claude
 
