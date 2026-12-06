@@ -37,6 +37,8 @@ DEFAULT_HANDOFF_REPLY = BusinessProfile.load(PROFILE).handoff_replies["default"]
 OUTAGE_HANDOFF_REPLY = BusinessProfile.load(PROFILE).handoff_replies["system_unavailable"]
 # And when the guards stopped the same action three times in a row.
 STUCK_HANDOFF_REPLY = BusinessProfile.load(PROFILE).handoff_replies["blocked_repeatedly"]
+# What a customer who can't give the code texted to their number is told.
+UNVERIFIED_REPLY = BusinessProfile.load(PROFILE).unverified_reply
 
 
 def engine_settings(**values: Any) -> Settings:

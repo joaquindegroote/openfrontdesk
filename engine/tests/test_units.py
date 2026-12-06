@@ -37,6 +37,7 @@ def test_tool_schemas_are_compact_and_typed() -> None:
         "cancel_appointment",
         "reschedule_appointment",
         "answer_about_someone_else",
+        "answer_without_the_code",
         "handoff_to_human",
     }
     booking = specs["book_appointment"].parameters
@@ -222,6 +223,10 @@ def test_system_prompt_includes_time_customer_and_policies() -> None:
 
     anonymous = render_system_prompt(BUSINESS, now=NOW, customer_phone=None)
     assert "Ask for their phone number, text it a code" in anonymous.turn
+    # Only a customer who isn't verified yet can be one who can't give the code.
+    assert "call answer_without_the_code" in claimed.turn
+    assert "call answer_without_the_code" in anonymous.turn
+    assert "answer_without_the_code" not in prompt
     # The part that is cached says nothing about who is writing or when.
     assert anonymous.business == claimed.business
     assert "8:00 AM (America/Santiago)" in anonymous.turn
