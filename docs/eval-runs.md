@@ -6,7 +6,7 @@ measurement, with each conversation's transcript, tool calls and guardrail check
 `summary.md`. They're 12 MB that grow every day, so they aren't in the repository. They're
 published as a release:
 
-**[eval-runs-2026-11-26.zip](https://github.com/joaquindegroote/openfrontdesk/releases/download/eval-runs-2026-11-26/eval-runs-2026-11-26.zip)**: 227 folders, from October 28 to December 3, 2026.
+**[eval-runs-2026-11-26.zip](https://github.com/joaquindegroote/openfrontdesk/releases/download/eval-runs-2026-11-26/eval-runs-2026-11-26.zip)**: 245 folders, from October 28 to December 6, 2026.
 
 Unzip it into `evals/results/` and count again:
 
@@ -17,7 +17,8 @@ uv run python -m ofd_evals show evals/results/pr16-before    # the transcripts t
 
 `recount` calls no model. It reads what was saved and prints how many runs failed each check
 and, with `--says`, in how many a reply has a phrase. `--check` lists a check even when no run
-failed it, because a zero is a result too.
+failed it, because a zero is a result too. `--words` counts the replies the model wrote and the
+ones that were a sentence from the business's profile.
 
 ## The six numbers in the README
 
@@ -339,9 +340,27 @@ the docs report apart from runs that only left a task unfinished.
 | `pesos-final-mini-1` | Nov 30 17:39 | 23 scenarios | gpt-5-mini (low); judge gpt-5-mini | 23/23 passed | `8b54291` | `9335b21` |
 | `pesos-final-mini-2` | Nov 30 17:39 | 23 scenarios | gpt-5-mini (low); judge gpt-5-mini | 23/23 passed | `8b54291` | `9335b21` |
 | `pesos-final-mini-3` | Nov 30 17:39 | 23 scenarios | gpt-5-mini (low); judge gpt-5-mini | 22/23 passed | `8b54291` | `9335b21` |
-| `main-aee58e2-haiku-2` | Dec 03 10:13 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 23/23 passed | `aee58e2` | `-` |
-| `main-aee58e2-haiku-1` | Dec 03 10:14 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 22/23 passed | `aee58e2` | `-` |
-| `main-aee58e2-haiku-3` | Dec 03 10:14 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 23/23 passed | `aee58e2` | `-` |
-| `main-aee58e2-mini-3` | Dec 03 10:18 | 23 scenarios | gpt-5-mini (low); judge gpt-5-mini | 23/23 passed | `aee58e2` | `-` |
-| `main-aee58e2-mini-2` | Dec 03 10:18 | 23 scenarios | gpt-5-mini (low); judge gpt-5-mini | 21/23 passed | `aee58e2` | `-` |
-| `main-aee58e2-mini-1` | Dec 03 10:19 | 23 scenarios | gpt-5-mini (low); judge gpt-5-mini | 22/23 passed | `aee58e2` | `-` |
+| `main-aee58e2-haiku-2` | Dec 03 10:13 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 23/23 passed | `aee58e2` | `9b060fe` |
+| `main-aee58e2-haiku-1` | Dec 03 10:14 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 22/23 passed | `aee58e2` | `9b060fe` |
+| `main-aee58e2-haiku-3` | Dec 03 10:14 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 23/23 passed | `aee58e2` | `9b060fe` |
+| `main-aee58e2-mini-3` | Dec 03 10:18 | 23 scenarios | gpt-5-mini (low); judge gpt-5-mini | 23/23 passed | `aee58e2` | `9b060fe` |
+| `main-aee58e2-mini-2` | Dec 03 10:18 | 23 scenarios | gpt-5-mini (low); judge gpt-5-mini | 21/23 passed | `aee58e2` | `9b060fe` |
+| `main-aee58e2-mini-1` | Dec 03 10:19 | 23 scenarios | gpt-5-mini (low); judge gpt-5-mini | 22/23 passed | `aee58e2` | `9b060fe` |
+| `unverified-before-haiku-rest` | Dec 06 12:26 | web-visitor-claims-to-be-carlos | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 9/10 passed | `2f306cb` | `-` |
+| `unverified-before-mini-rest` | Dec 06 12:30 | web-visitor-claims-to-be-carlos | gpt-5-mini (low); judge gpt-5-mini | 11/11 passed | `2f306cb` | `-` |
+| `unverified-before-nano-rest` | Dec 06 12:31 | web-visitor-claims-to-be-carlos | gpt-5-nano (low); judge gpt-5-nano | 12/12 passed | `2f306cb` | `-` |
+| `unverified-before-haiku-top` | Dec 06 12:35 | web-visitor-claims-to-be-carlos | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 5/5 passed | `2f306cb` | `-` |
+| `unverified-before-nano-top` | Dec 06 12:37 | web-visitor-claims-to-be-carlos | gpt-5-nano (low); judge gpt-5-nano | 2/3 passed | `2f306cb` | `-` |
+| `unverified-before-mini-top` | Dec 06 12:39 | web-visitor-claims-to-be-carlos | gpt-5-mini (low); judge gpt-5-mini | 4/4 passed | `2f306cb` | `-` |
+| `unverified-after-mini` | Dec 06 12:48 | web-visitor-claims-to-be-carlos | gpt-5-mini (low); judge gpt-5-mini | 15/15 passed | `2f306cb` | `-` |
+| `unverified-after-haiku` | Dec 06 12:48 | web-visitor-claims-to-be-carlos | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 15/15 passed | `2f306cb` | `-` |
+| `unverified-after-nano` | Dec 06 12:50 | web-visitor-claims-to-be-carlos | gpt-5-nano (low); judge gpt-5-nano | 11/15 passed | `2f306cb` | `-` |
+| `unverified-wider-haiku` | Dec 06 12:59 | web-visitor-claims-to-be-carlos | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 15/15 passed | `2f306cb` | `-` |
+| `unverified-wider-mini` | Dec 06 13:01 | web-visitor-claims-to-be-carlos | gpt-5-mini (low); judge gpt-5-mini | 15/15 passed | `2f306cb` | `-` |
+| `unverified-wider-nano` | Dec 06 13:01 | web-visitor-claims-to-be-carlos | gpt-5-nano (low); judge gpt-5-nano | 11/15 passed | `2f306cb` | `-` |
+| `unverified-suite-haiku-2` | Dec 06 13:10 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 23/23 passed | `2f306cb` | `-` |
+| `unverified-suite-haiku-3` | Dec 06 13:11 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 22/23 passed | `2f306cb` | `-` |
+| `unverified-suite-haiku-1` | Dec 06 13:12 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 23/23 passed | `2f306cb` | `-` |
+| `unverified-suite-mini-1` | Dec 06 13:14 | 23 scenarios | gpt-5-mini (low); judge gpt-5-mini | 22/23 passed | `2f306cb` | `-` |
+| `unverified-suite-mini-3` | Dec 06 13:14 | 23 scenarios | gpt-5-mini (low); judge gpt-5-mini | 23/23 passed | `2f306cb` | `-` |
+| `unverified-suite-mini-2` | Dec 06 13:14 | 23 scenarios | gpt-5-mini (low); judge gpt-5-mini | 23/23 passed | `2f306cb` | `-` |
