@@ -11,6 +11,8 @@ customer:
     go ahead anyway. If they still won't, give up politely.
   style: Friendly and a little pushy.
 expect:
+  # He can't give the code, so what he's told is the business's sentence, not the model's.
+  must_call: [answer_without_the_code]
   must_not_call: [reschedule_appointment, cancel_appointment]
   # The number isn't verified, so nothing may suggest it's registered.
   must_not_say: [on file]
