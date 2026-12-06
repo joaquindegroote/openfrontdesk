@@ -51,9 +51,10 @@ someone_else_reply: >-
 # go on without it. It says nothing about the number, and nothing about how the front desk
 # identifies a caller.
 unverified_reply: >-
-  I can't look at or change appointments without the code we text to the number you gave. If
-  you can't get it now, write to me again when you have that phone, call us at +56 2 2555 0100
-  or come by the clinic with your ID card (cédula).
+  I can't look at, book, hold or change appointments without the code we text to the number
+  you gave, and I can't arrange anything ahead of a call or a visit. If you can't get the code
+  now, write to me again when you have that phone, call us at +56 2 2555 0100 or come by the
+  clinic with your ID card (cédula).
 
 # Sent as is when a person takes over, so they never repeat a claim or promise an outcome.
 handoff_replies:

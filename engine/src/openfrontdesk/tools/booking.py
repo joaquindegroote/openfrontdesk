@@ -357,9 +357,11 @@ def build_booking_tools(judge: LLMClient) -> ToolRegistry:
     @registry.tool(side_effect="control")
     async def answer_without_the_code(ctx: ToolContext, params: NoParams) -> FixedReply:
         """Answer a customer who can't give the code texted to the number they gave, or who
-        asks to go on without it or to be identified some other way. It replies to the customer
-        in the business's own words and ends your turn, so write nothing yourself. If they only
-        ask for the code again, send it again instead."""
+        asks to go on without it or to be identified some other way. Call it again each time
+        they come back to it: to be looked up by name, to have a time held or pencilled in, to
+        get an exception, or to ask what will happen if they call or come by. It replies to the
+        customer in the business's own words and ends your turn, so write nothing yourself. If
+        they only ask for the code again, send it again instead."""
         return FixedReply(text=ctx.business.unverified_reply)
 
     @registry.tool(side_effect="control")

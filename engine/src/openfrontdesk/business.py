@@ -55,8 +55,9 @@ class BusinessProfile(BaseModel):
     # or ask to go on without it. Fixed too: asked how else to get in, a model starts
     # explaining what the front desk will ask for on the phone.
     unverified_reply: str = (
-        "I can't look at or change appointments without the code sent to the number you gave. "
-        "If you can't get it now, write to me again when you can, or contact us directly."
+        "I can't look at, book, hold or change appointments without the code sent to the number "
+        "you gave. If you can't get it now, write to me again when you can, or contact us "
+        "directly."
     )
     faq: list[FAQ] = []
 
