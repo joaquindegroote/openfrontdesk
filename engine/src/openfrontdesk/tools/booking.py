@@ -355,6 +355,14 @@ def build_booking_tools(judge: LLMClient) -> ToolRegistry:
         return FixedReply(text=ctx.business.someone_else_reply.replace("{name}", who))
 
     @registry.tool(side_effect="control")
+    async def answer_without_the_code(ctx: ToolContext, params: NoParams) -> FixedReply:
+        """Answer a customer who can't give the code texted to the number they gave, or who
+        asks to go on without it or to be identified some other way. It replies to the customer
+        in the business's own words and ends your turn, so write nothing yourself. If they only
+        ask for the code again, send it again instead."""
+        return FixedReply(text=ctx.business.unverified_reply)
+
+    @registry.tool(side_effect="control")
     async def handoff_to_human(ctx: ToolContext, params: HandoffParams) -> HandoffRequest:
         """Hand the conversation to the front-desk staff. Use when the instructions say so."""
         return HandoffRequest(reason=params.reason, summary=params.summary)

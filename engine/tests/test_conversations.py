@@ -20,6 +20,7 @@ from support import (
     NOW,
     OUTAGE_HANDOFF_REPLY,
     STUCK_HANDOFF_REPLY,
+    UNVERIFIED_REPLY,
     VERIFICATION_CODE,
     Harness,
     HarnessFactory,
@@ -972,6 +973,34 @@ def test_a_question_about_someone_else_is_answered_in_the_business_s_words(
     assert result["events"][0]["result"]["status"] == "answered"
     assert result["conversation"]["status"] == "active"
     assert result["turn"]["outcome"] == "replied"
+
+
+def test_a_customer_who_can_t_give_the_code_is_answered_in_the_business_s_words(
+    harness: Harness,
+) -> None:
+    """Asked for another way in, a model explains what the front desk will ask for on the phone.
+    The business's sentence says where to go and nothing else."""
+    conversation = harness.start()
+    harness.llm.extend(
+        [
+            tool_call("send_verification_code", phone=CARLOS),
+            reply("I've texted a code to the number you gave. What is it?"),
+        ]
+    )
+    harness.say(conversation, f"I'm Carlos Rivera, my number is {CARLOS}. Move my check-up.")
+
+    harness.llm.extend([tool_call("answer_without_the_code")])
+    result = harness.say(conversation, "I don't have that phone on me. Can't you just do it?")
+
+    said = result["messages"][-1]["text"]
+    assert said == UNVERIFIED_REPLY
+    assert "call us at +56 2 2555 0100" in said
+    # It doesn't repeat the number, or say anything about whose it is.
+    assert CARLOS not in said and "on file" not in said
+    assert result["events"][0]["result"]["status"] == "answered"
+    assert result["conversation"]["status"] == "active"
+    # Two calls in the first turn and one in this one: the model wrote nothing after the tool.
+    assert len(harness.llm.calls) == 3
 
 
 def test_only_a_name_the_customer_wrote_goes_into_that_reply(harness: Harness) -> None:
