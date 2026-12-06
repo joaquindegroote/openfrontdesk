@@ -7,7 +7,7 @@ from ofd_evals.checks import CheckResult, said
 from ofd_evals.judges import append_entry
 from ofd_evals.recount import load_folders, recount_markdown
 from ofd_evals.report import append_run, run_entry
-from test_checks import run, scenario
+from test_checks import event, run, scenario
 
 KEPT = "1 x checkup for Carlos Rivera"
 PASSED = [CheckResult(KEPT, True, "found: Sat Nov 07 09:00 confirmed")]
@@ -72,3 +72,18 @@ def test_folders_of_runs_and_of_judge_verdicts_load_together(tmp_path: Path) -> 
     assert [entry["case"] for entry in verdicts] == ["plain-yes"]
     with pytest.raises(SystemExit, match="No saved runs"):
         load_folders([tmp_path / "nothing-here"])
+
+
+def test_replies_are_counted_by_whose_words_they_were() -> None:
+    answered = event("answer_without_the_code", result={"status": "answered"})
+    own = run(scenario(), replies=("Which day works for you?",))
+    two = run(scenario(), replies=("One moment.", "Here are three times."))
+    fixed = run(scenario(), replies=("I can't go on without the code.",), events=(answered,))
+    handed = run(scenario(), replies=("Someone will reply here shortly.",), outcome="handed_off")
+    entries = [run_entry(r, PASSED, attempt=1) for r in (own, two, fixed, handed)]
+
+    counted = recount_markdown(entries, words=True)
+
+    assert "| in the model's own words | 3 | 0.8 |" in counted
+    assert "| in the business's words | 2 | 0.5 |" in counted
+    assert "the business's words" not in recount_markdown(entries)

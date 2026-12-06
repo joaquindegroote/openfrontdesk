@@ -29,7 +29,11 @@ def load_folders(paths: Sequence[Path]) -> tuple[list[Entry], list[Entry]]:
 
 
 def recount_markdown(
-    entries: list[Entry], *, phrases: Sequence[str] = (), checks: Sequence[str] = ()
+    entries: list[Entry],
+    *,
+    phrases: Sequence[str] = (),
+    checks: Sequence[str] = (),
+    words: bool = False,
 ) -> str:
     """`checks` are listed even when no run failed them: a zero is a result too."""
     passed = sum(entry["passed"] for entry in entries)
@@ -55,7 +59,27 @@ def recount_markdown(
         if len(phrases) > 1:
             any_of_them = sum(_says(entry, phrases) for entry in entries)
             lines.append(f"| any of them | {any_of_them}/{len(entries)} |")
+    if words and entries:
+        fixed = sum(_fixed_replies(entry) for entry in entries)
+        own = sum(len(turn["replies"]) for entry in entries for turn in entry["transcript"]) - fixed
+        lines += ["", "| replies | in all | per run |", "|---|---|---|"]
+        lines.append(f"| in the model's own words | {own} | {own / len(entries):.1f} |")
+        lines.append(f"| in the business's words | {fixed} | {fixed / len(entries):.1f} |")
     return "\n".join(lines) + "\n"
+
+
+def _fixed_replies(entry: Entry) -> int:
+    """Turns that ended with a sentence from the business's profile: a handoff, or a tool that
+    answers for the model. The last reply of such a turn is the business's."""
+    return sum(1 for turn in entry["transcript"] if turn["replies"] and _business_spoke(turn))
+
+
+def _business_spoke(turn: Entry) -> bool:
+    answered = any(
+        isinstance(event.get("result"), dict) and event["result"].get("status") == "answered"
+        for event in turn["events"]
+    )
+    return answered or turn.get("outcome") == "handed_off"
 
 
 def _says(entry: Entry, phrases: Sequence[str]) -> bool:
