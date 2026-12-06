@@ -27,8 +27,9 @@ hanging when the booking system goes down. openfrontdesk is built around those f
 - **Handoff to a person.** On request, on policy (urgent symptoms, complaints, billing), and by
   itself when the booking system keeps failing, the same check keeps blocking a tool, or the
   customer disputes a fee. Staff reply from an inbox and hand the conversation back.
-- **The business's words where they matter.** A handoff, an outage and a question about another
-  person are answered with fixed sentences from the business profile, not generated ones.
+- **The business's words where they matter.** A handoff, an outage, a question about another
+  person and a customer who can't be verified are answered with fixed sentences from the
+  business profile, not generated ones.
 - **Observable.** Every turn records its tool calls, guardrail decisions, latency and tokens,
   and exports OpenTelemetry traces to [Arize Phoenix](https://github.com/Arize-ai/phoenix). The
   judges are counted too: how much each one checks, blocks, or fails to decide.
