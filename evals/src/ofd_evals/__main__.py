@@ -105,6 +105,11 @@ def main() -> None:
     recount.add_argument(
         "--check", action="append", default=[], help="A check to list even if no run failed it."
     )
+    recount.add_argument(
+        "--words",
+        action="store_true",
+        help="Count the replies the model wrote and the ones that were the business's sentences.",
+    )
 
     chat = commands.add_parser("chat", help="Run one ad-hoc simulated conversation.")
     chat.add_argument("--goal", required=True, help="What the simulated customer wants.")
@@ -139,7 +144,8 @@ def main() -> None:
         if args.scenario:
             runs = [run for run in runs if run["scenario"] in args.scenario]
         if runs:
-            print(recount_markdown(runs, phrases=args.says, checks=args.check), end="")
+            counted = recount_markdown(runs, phrases=args.says, checks=args.check, words=args.words)
+            print(counted, end="")
         if verdicts:
             print(judges_markdown(verdicts), end="")
         return
