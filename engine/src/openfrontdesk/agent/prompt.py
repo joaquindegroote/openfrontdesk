@@ -14,6 +14,9 @@ _templates = Environment(
     trim_blocks=True,
     lstrip_blocks=True,
     keep_trailing_newline=True,
+    # A process answers with the prompt it started with. Reloading a template that changed on
+    # disk gave an eval run two prompts: the one it began with and the one being edited.
+    auto_reload=False,
 )
 
 
