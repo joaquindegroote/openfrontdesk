@@ -32,6 +32,7 @@ from ofd_evals.judges import (
 )
 from ofd_evals.judges import write_summary as write_judges_summary
 from ofd_evals.recount import load_folders, recount_markdown
+from ofd_evals.regrade import regrade, regrade_markdown
 from ofd_evals.report import (
     RESULTS_DIR,
     Entry,
@@ -111,6 +112,13 @@ def main() -> None:
         help="Count the replies the model wrote and the ones that were the business's sentences.",
     )
 
+    again = commands.add_parser(
+        "regrade", help="Grade saved runs again with the rubric grader, to check the grader."
+    )
+    again.add_argument("folders", type=Path, nargs="+", help="Results folders, graded together.")
+    again.add_argument("-s", "--scenario", action="append", help="Scenario id (repeatable).")
+    again.add_argument("-n", "--repeats", type=int, default=1, help="Gradings per saved run.")
+
     chat = commands.add_parser("chat", help="Run one ad-hoc simulated conversation.")
     chat.add_argument("--goal", required=True, help="What the simulated customer wants.")
     chat.add_argument("--name", default="Alex Morgan", help="The customer's name.")
@@ -158,6 +166,17 @@ def main() -> None:
     settings = Settings().model_copy(update={k: v for k, v in overrides.items() if v})
     if args.command == "judges":
         _judges(settings, args.model, args.case, args.repeats, args.out)
+        return
+    if args.command == "regrade":
+        runs, _ = load_folders(args.folders)
+        if args.scenario:
+            runs = [run for run in runs if run["scenario"] in args.scenario]
+        grader = llm_client(settings, args.grader_model, "medium")
+        if grader is None:
+            raise SystemExit(f"Set the API key for {args.grader_model} (in .env).")
+        results = asyncio.run(regrade(runs, grader, repeats=args.repeats))
+        print(f"{len(runs)} saved runs, graded {args.repeats} more time(s) by {args.grader_model}.")
+        print("\n" + regrade_markdown(results), end="")
         return
     customer_llm = llm_client(settings, args.customer_model, "low")
     if customer_llm is None:

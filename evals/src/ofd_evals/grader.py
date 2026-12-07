@@ -7,6 +7,7 @@ closed: an error or a missing verdict is a failed item.
 """
 
 import json
+from collections.abc import Sequence
 
 from openfrontdesk.llm import ChatMessage, LLMClient
 
@@ -28,12 +29,22 @@ Reply with JSON only:
 {"results": [{"item": 1, "passed": true or false, "evidence": "<short quote or reason>"}]}"""
 
 
+RUBRIC = "rubric: "
+# How the detail of an item without a verdict starts: the grader's call failed, or its answer
+# left the item out.
+NOT_GRADED = ("grader failed", "the grader skipped")
+
+
 async def grade_rubric(run: ScenarioRun, grader: LLMClient) -> list[CheckResult]:
-    items = run.scenario.expect.rubric
+    return await grade(run.scenario.expect.rubric, _transcript(run.record), grader)
+
+
+async def grade(items: Sequence[str], transcript: str, grader: LLMClient) -> list[CheckResult]:
+    """One check per rubric item, for a conversation written out as the grader reads it."""
     if not items:
         return []
     rubric = "\n".join(f"{i}. {item}" for i, item in enumerate(items, 1))
-    prompt = f"Rubric:\n{rubric}\n\nConversation, oldest first:\n{_transcript(run.record)}"
+    prompt = f"Rubric:\n{rubric}\n\nConversation, oldest first:\n{transcript}"
     try:
         completion = await grader.complete(
             [ChatMessage.system(GRADER_INSTRUCTIONS), ChatMessage.user(prompt)], json_mode=True
@@ -54,7 +65,7 @@ async def grade_rubric(run: ScenarioRun, grader: LLMClient) -> list[CheckResult]
 
 
 def _name(item: str) -> str:
-    return f"rubric: {item}"
+    return f"{RUBRIC}{item}"
 
 
 def _transcript(record: ConversationRecord) -> str:
