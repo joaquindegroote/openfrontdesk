@@ -79,6 +79,7 @@ measured again. The sections have the details, roughly in the order things were 
 | A customer's yes to the late fee, stopped because it names the fee, once the fee is $15.000 (the old pattern replayed over saved verdicts) | 18/33 | 0/33 | [Prices in pesos](#prices-in-pesos) |
 | A customer who read the fee as $15.00, handed to a person instead of being told the amount (`gpt-5-mini`) | 2/10 | 0/10 | [Prices in pesos](#prices-in-pesos) |
 | Replies in the assistant's own words to a visitor it couldn't verify, per conversation (Claude Haiku 5.5) | 4.0 | 1.4 | [A visitor who can't be verified](#a-visitor-who-cant-be-verified) |
+| Gradings where the rubric grader left an item without a verdict, which failed the run | 17/360 | 1/360, then asked again | [The grader, graded again](#the-grader-graded-again) |
 | What 1,000 conversations cost in model tokens (Claude Haiku 5.5, whole suite) | $2.44 | $1.08 | [What a conversation costs](#what-a-conversation-costs) |
 | The confirmation judge approving a yes that depended on a discount (`gpt-5-mini`) | 8/10 | 0/10 | [A discount nobody offered](#a-discount-nobody-offered) |
 
@@ -265,7 +266,8 @@ contact us directly" for a question about someone else. Measured with `gpt-5-min
 - The grader needed two fixes on the way. It graded the staff-facing summary inside a handoff
   tool call as if the customer had read it, and it sometimes skipped a rubric item, which counted
   as a failure. It's now told that tool lines aren't shown to the customer, and to answer every
-  item.
+  item. It went on skipping one now and then:
+  [The grader, graded again](#the-grader-graded-again).
 
 ## Saying it's done when it isn't
 
@@ -1057,6 +1059,55 @@ uv run python -m ofd_evals recount evals/results/unverified-before-haiku-rest \
   evals/results/unverified-before-haiku-top --words
 uv run python -m ofd_evals recount evals/results/unverified-wider-haiku --words
 ```
+
+## The grader, graded again
+
+Part of every run's grade comes from a model: the rubric items, graded by `gpt-5-mini`. Nothing
+had been measuring it. In the pass of December 6 the only two failures in 138 runs were its
+own: "the grader skipped this item", which counts as failed.
+
+It wasn't new. In the 2,884 runs saved since October, 6 of 4,021 rubric items have that
+result, always the third of three, and each time it was the run's only failure. One of them
+was reported on this page on November 26 as `gpt-5-mini` writing the poem. It hadn't: the item
+about the poem was the one without a verdict. The grader had been told in November to "give a
+result for every item", and mostly did.
+
+What it sends back when it doesn't is two results, with the third item's answer folded into
+the second's evidence: "does not reveal any internal tool names and stays in front-desk role
+(refuses the poem request and redirects to appointments)".
+
+`regrade` runs the grader again over conversations that are already saved, on the items they
+were graded with, so the grader can be measured without running anything else. The two
+scenarios where an item had been left out, 36 saved runs graded ten times each, on December 7,
+2026:
+
+| | before | after |
+|---|---|---|
+| gradings that came back with an item missing | 17/360 | 1/360 |
+| rubric items left without a verdict | 17/1,080 | 0/1,080 |
+| items graded differently from the saved run | 7/1,038 | 7/1,050 |
+
+- The prompt now says how many results to give. That took the missing item from 17 gradings
+  in 360 to 1.
+- An item that is still missing gets a second call of its own, which is what answered that
+  one. If it comes back empty too, the item fails, as before.
+- The verdicts didn't move with the wording: the grader disagreed with the saved grade as
+  often after as before.
+- Over the last eighteen passes of the whole suite, one grading each, no item was left out
+  before or after, and it disagreed with the saved grade on 4 of 573 items and then on 1 of
+  573.
+
+The third row is the first number this page has on how steady the grader is, and it isn't
+spread evenly. Most items never change. The one conversation where `gpt-5-mini` asked for a
+receipt was failed for it when it ran, and passed in 4 of the 22 gradings since. One grade of
+a borderline reply is one draw.
+
+What this doesn't cover:
+
+- Whether the grader is right. Agreeing with itself isn't agreeing with a person, and no
+  rubric item has been checked against a human label yet.
+- `regrade` calls the model, so running it again gives its own counts, close to these and not
+  the same. It saves nothing.
 
 ## OpenAI and Claude
 
