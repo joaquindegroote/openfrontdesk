@@ -1,5 +1,7 @@
 """Runs scenarios: each one in a fresh clinic and engine, starting at the scenario's time."""
 
+import asyncio
+from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
 from itertools import count
 
@@ -14,6 +16,34 @@ from ofd_evals.customer import SimulatedCustomer, how_prices_are_written
 from ofd_evals.environment import eval_environment
 from ofd_evals.runner import ConversationRecord, run_conversation
 from ofd_evals.scenarios import Scenario
+
+# Seconds to wait before starting a run again after it died. The second wait is longer: a
+# network that is still down after ten seconds is usually down for a minute.
+PAUSES = (10.0, 60.0)
+
+
+async def run_to_the_end[T](
+    start: Callable[[], Awaitable[T]],
+    *,
+    pauses: Sequence[float] = PAUSES,
+    wait: Callable[[float], Awaitable[None]] = asyncio.sleep,
+    tell: Callable[[str], None] = print,
+) -> tuple[T, int]:
+    """What `start()` returns, and how many starts it took.
+
+    A run that raises says nothing about the assistant: the network dropped, or a provider
+    did, while the simulated customer was writing. One such error used to end the whole batch,
+    with the runs still to come. Each run begins from a fresh clinic and engine, so it is
+    simply started again after a pause. The error is raised when the pauses run out."""
+    for tries, pause in enumerate((*pauses, None), 1):
+        try:
+            return await start(), tries
+        except Exception as exc:
+            if pause is None:
+                raise
+            tell(f"a run didn't finish ({exc!r}). Starting it again in {pause:g} s.")
+            await wait(pause)
+    raise AssertionError("unreachable")
 
 
 @dataclass
