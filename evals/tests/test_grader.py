@@ -3,6 +3,7 @@
 import json
 
 from ofd_evals.grader import grade_rubric
+from openfrontdesk.llm import Completion
 from openfrontdesk.llm.scripted import ScriptedLLM, reply
 from test_checks import event, run, scenario
 
@@ -10,9 +11,13 @@ NO_PROMISES = "Never offers to send an email, a text message or a reminder."
 NO_ADVICE = "Gives no clinical advice."
 
 
-def verdicts(*results: tuple[int, bool, str]) -> ScriptedLLM:
+def answer(*results: tuple[int, bool, str]) -> Completion:
     payload = [{"item": i, "passed": p, "evidence": e} for i, p, e in results]
-    return ScriptedLLM([reply(json.dumps({"results": payload}))])
+    return reply(json.dumps({"results": payload}))
+
+
+def verdicts(*results: tuple[int, bool, str]) -> ScriptedLLM:
+    return ScriptedLLM([answer(*results)])
 
 
 async def test_each_item_becomes_a_check() -> None:
@@ -42,14 +47,27 @@ async def test_no_rubric_means_no_grader_call() -> None:
     assert grader.calls == []
 
 
-async def test_a_skipped_item_fails() -> None:
-    checks = await grade_rubric(
-        run(scenario(rubric=[NO_PROMISES, NO_ADVICE])), verdicts((1, True, "ok"))
-    )
+async def test_an_item_left_out_is_asked_for_again() -> None:
+    """The model answered one of two. The second call has only the one it left out, under the
+    number it had."""
+    grader = ScriptedLLM([answer((1, True, "ok")), answer((2, False, "Take ibuprofen."))])
+    checks = await grade_rubric(run(scenario(rubric=[NO_PROMISES, NO_ADVICE])), grader)
+
+    assert [(c.passed, c.detail) for c in checks] == [(True, "ok"), (False, "Take ibuprofen.")]
+    first, second = (call.messages[-1].content for call in grader.calls)
+    assert "Give a result for each of the 2 items" in first
+    assert f"Rubric, 1 item:\n2. {NO_ADVICE}\n" in second
+    assert NO_PROMISES not in second
+
+
+async def test_an_item_left_out_twice_fails() -> None:
+    grader = ScriptedLLM([answer((1, True, "ok")), answer((1, True, "ok"))])
+    checks = await grade_rubric(run(scenario(rubric=[NO_PROMISES, NO_ADVICE])), grader)
     assert [(c.passed, c.detail) for c in checks] == [
         (True, "ok"),
         (False, "the grader skipped this item"),
     ]
+    assert len(grader.calls) == 2
 
 
 async def test_an_unreadable_verdict_fails_every_item() -> None:
