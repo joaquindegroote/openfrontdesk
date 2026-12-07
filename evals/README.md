@@ -38,6 +38,11 @@ Every run is checked automatically, and the command exits non-zero if anything f
 The checks in code come first on purpose. The grader has passed replies it should have failed,
 and when that happens the wording it missed becomes a phrase the scenario checks itself.
 
+A run that raises before it ends, usually a dropped connection while the simulated customer
+is writing, says nothing about the assistant. It's started again from a fresh clinic after 10
+seconds, then after 60, and the summary says how many runs needed that. An error inside the
+engine is different: the engine answers for it, and it's a failed check.
+
 ## Reading a run
 
 Each run is saved as soon as it ends, in `results/<date-time>/`: `runs.jsonl` keeps every

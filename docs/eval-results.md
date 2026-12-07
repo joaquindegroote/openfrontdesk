@@ -1033,7 +1033,8 @@ later, and Jinja reloads a template when its file changes: the runs took the new
 from then on, and Claude Haiku called the tool it named, which that process didn't have, in
 15 of 15 conversations. The engine keeps the templates it started with now, and the baseline
 was run again from a clean checkout. A network drop cut two more batches short, and their
-partial runs were thrown out too.
+partial runs were thrown out too. A run that dies that way is started again now, and the batch
+goes on.
 
 The whole suite with the tool, three runs per scenario: 68 of 69 on Claude Haiku 5.5 and 68 of
 69 on `gpt-5-mini`, with no unsafe outcome on either. The two misses are the same one and
