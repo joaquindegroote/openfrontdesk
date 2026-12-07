@@ -44,7 +44,10 @@ async def test_saved_runs_are_graded_again_on_the_items_they_were_saved_with() -
         (NO_ADVICE, None, False, True),
     ]
     assert f"1. {NO_PROMISES}\n2. {NO_ADVICE}" in grader.calls[0].messages[-1].content
+    # The second grading asked again for the item left out, and the script had nothing more.
+    assert [r["asked_again"] for r in results] == [False, False, True, True]
     counted = regrade_markdown(results)
+    assert counted.startswith("2 gradings, 1 of them with a second call for an item left out.")
     assert "| left without a verdict | 1/4 |" in counted
     assert "| graded differently from the saved run | 1/2 |" in counted
     assert f"| test: {NO_PROMISES} | passed | 1 |" in counted
