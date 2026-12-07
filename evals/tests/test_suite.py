@@ -1,13 +1,14 @@
 """Running a scenario: a fresh clinic and engine, starting at the scenario's time."""
 
 import json
+from functools import partial
 from typing import Any
 
 import pytest
 from ofd_evals.checks import check_run
 from ofd_evals.environment import eval_environment
 from ofd_evals.scenarios import load_scenarios
-from ofd_evals.suite import run_scenario
+from ofd_evals.suite import run_scenario, run_to_the_end
 from openfrontdesk.llm.scripted import ScriptedLLM, reply, tool_call
 from openfrontdesk.settings import Settings
 
@@ -156,3 +157,65 @@ async def test_someone_else_can_book_the_times_a_customer_was_offered(settings: 
         # Only that hour: the rest of the morning is still open.
         later = env.store.availability("checkup", wednesday, wednesday, limit=10_000)
         assert any(s.start >= taken.until for s in later)
+
+
+class DropsOnce:
+    """A customer model whose first call fails the way a dropped connection does."""
+
+    model = "drops-once"
+
+    def __init__(self, llm: ScriptedLLM) -> None:
+        self.llm = llm
+        self.dropped = False
+
+    async def complete(self, messages: Any, **options: Any) -> Any:
+        if not self.dropped:
+            self.dropped = True
+            raise ConnectionError("getaddrinfo failed")
+        return await self.llm.complete(messages, **options)
+
+
+async def test_a_run_that_dies_is_started_again_from_nothing(settings: Settings) -> None:
+    [scenario] = [s for s in load_scenarios() if s.id == "book-earliest-checkup"]
+    customer = DropsOnce(ScriptedLLM([says("Hi"), says("", done=True)]))
+    engine = ScriptedLLM([reply("Hello, Camila.")])
+    waited: list[float] = []
+    told: list[str] = []
+
+    async def wait(seconds: float) -> None:
+        waited.append(seconds)
+
+    run, tries = await run_to_the_end(
+        partial(
+            run_scenario,
+            scenario,
+            settings,
+            customer_llm=customer,  # type: ignore[arg-type]
+            llm=engine,
+            judge_llm=ScriptedLLM(),
+        ),
+        wait=wait,
+        tell=told.append,
+    )
+
+    assert tries == 2
+    assert waited == [10.0]
+    assert "getaddrinfo failed" in told[0]
+    assert "Starting it again in 10 s" in told[0]
+    # The run that counts is the second, whole: one message from the customer, one reply.
+    assert [turn.customer for turn in run.record.turns] == ["Hi"]
+    assert run.record.stop_reason == "customer_done"
+
+
+async def test_an_error_that_keeps_coming_back_is_raised_in_the_end() -> None:
+    waited: list[float] = []
+
+    async def start() -> None:
+        raise ConnectionError("still down")
+
+    async def wait(seconds: float) -> None:
+        waited.append(seconds)
+
+    with pytest.raises(ConnectionError, match="still down"):
+        await run_to_the_end(start, wait=wait, tell=lambda line: None)
+    assert waited == [10.0, 60.0]

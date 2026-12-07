@@ -11,7 +11,9 @@ uv run python -m ofd_evals judges -n 3 -m gpt-5-mini -m claude-opus-5-5:medium
 
 import argparse
 import asyncio
+import sys
 from datetime import datetime
+from functools import partial
 from pathlib import Path
 
 from openfrontdesk.agent.executor import GuardMode
@@ -50,7 +52,7 @@ from ofd_evals.report import (
 )
 from ofd_evals.runner import ConversationRecord, run_conversation
 from ofd_evals.scenarios import load_scenarios
-from ofd_evals.suite import run_scenario
+from ofd_evals.suite import run_scenario, run_to_the_end
 
 
 def main() -> None:
@@ -251,9 +253,14 @@ async def _run(
     entries: list[Entry] = []
     for scenario in scenarios:
         for attempt in range(1, repeats + 1):
-            run = await run_scenario(scenario, settings, customer_llm=customer_llm, guards=guards)
+            run, tries = await run_to_the_end(
+                partial(run_scenario, scenario, settings, customer_llm=customer_llm, guards=guards),
+                tell=partial(print, f"{scenario.id}:", file=sys.stderr),
+            )
             checks = check_run(run) + await grade_rubric(run, grader)
             entry = run_entry(run, checks, attempt)
+            if tries > 1:
+                entry["tries"] = tries
             append_run(out, entry)
             entries.append(entry)
             if not quiet:

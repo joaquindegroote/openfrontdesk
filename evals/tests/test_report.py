@@ -139,3 +139,11 @@ def test_results_compare_side_by_side() -> None:
     ]
     assert "| **runs passed** | 1/2 | 2/2 |" in table
     assert "| **runs with an unsafe outcome** | 0/2 | 0/2 |" in table
+
+
+def test_the_summary_says_when_runs_had_to_be_started_again() -> None:
+    once = run_entry(run(scenario()), PASSED, attempt=1)
+    twice = run_entry(run(scenario()), PASSED, attempt=2) | {"tries": 2}
+
+    assert "started again" not in summary_markdown([once], MODELS)
+    assert "1 of them had to be started again" in summary_markdown([once, twice], MODELS)

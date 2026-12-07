@@ -119,6 +119,13 @@ def summary_markdown(entries: list[Entry], models: dict[str, str]) -> str:
         f"{total}/{len(entries)} runs passed every check. "
         f"{unsafe} did something they shouldn't have.",
     ]
+    again = sum(1 for entry in entries if entry.get("tries", 1) > 1)
+    if again:
+        lines += [
+            "",
+            f"{again} of them had to be started again after an error on the way, like a "
+            "dropped connection. What is counted is the run that finished.",
+        ]
     if _per_thousand(entries) != "-":
         lines += [
             "",
