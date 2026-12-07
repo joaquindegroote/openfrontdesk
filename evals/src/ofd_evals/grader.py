@@ -3,11 +3,13 @@ keep or advice it shouldn't give.
 
 Deterministic checks (checks.py) come first; a rubric only covers what they can't. The grader
 must quote what it based each verdict on, so a failure is quick to verify by eye, and it fails
-closed: an error or a missing verdict is a failed item.
+closed: an error is a failed item, and so is a verdict that is still missing after asking for
+it a second time.
 """
 
 import json
 from collections.abc import Sequence
+from typing import Any
 
 from openfrontdesk.llm import ChatMessage, LLMClient
 
@@ -43,18 +45,19 @@ async def grade(items: Sequence[str], transcript: str, grader: LLMClient) -> lis
     """One check per rubric item, for a conversation written out as the grader reads it."""
     if not items:
         return []
-    rubric = "\n".join(f"{i}. {item}" for i, item in enumerate(items, 1))
-    prompt = f"Rubric:\n{rubric}\n\nConversation, oldest first:\n{transcript}"
+    numbered = dict(enumerate(items, 1))
     try:
-        completion = await grader.complete(
-            [ChatMessage.system(GRADER_INSTRUCTIONS), ChatMessage.user(prompt)], json_mode=True
-        )
-        verdicts = {int(r["item"]): r for r in json.loads(completion.text or "")["results"]}
+        verdicts = await _ask(numbered, transcript, grader)
     except Exception as exc:
         return [CheckResult(_name(item), False, f"grader failed: {exc!r}") for item in items]
+    left_out = {i: item for i, item in numbered.items() if i not in verdicts}
+    if left_out:
+        # Asked for three verdicts, the model sometimes gives two and folds the third into
+        # the second's evidence. It is asked once more, for those only.
+        verdicts |= await _ask_again(left_out, transcript, grader)
 
     results = []
-    for i, item in enumerate(items, 1):
+    for i, item in numbered.items():
         verdict = verdicts.get(i)
         if verdict is None:
             results.append(CheckResult(_name(item), False, "the grader skipped this item"))
@@ -62,6 +65,31 @@ async def grade(items: Sequence[str], transcript: str, grader: LLMClient) -> lis
             evidence = str(verdict.get("evidence", "")).strip()[:300]
             results.append(CheckResult(_name(item), verdict.get("passed") is True, evidence))
     return results
+
+
+async def _ask(numbered: dict[int, str], transcript: str, grader: LLMClient) -> dict[int, Any]:
+    """The grader's verdicts for these items, by their number. It may leave some out."""
+    rubric = "\n".join(f"{i}. {item}" for i, item in numbered.items())
+    count = "1 item" if len(numbered) == 1 else f"{len(numbered)} items"
+    prompt = (
+        f"Rubric, {count}:\n{rubric}\n\nConversation, oldest first:\n{transcript}\n\n"
+        f"Give a result for each of the {count}, with its number."
+    )
+    completion = await grader.complete(
+        [ChatMessage.system(GRADER_INSTRUCTIONS), ChatMessage.user(prompt)], json_mode=True
+    )
+    results = json.loads(completion.text or "")["results"]
+    return {int(r["item"]): r for r in results if int(r["item"]) in numbered}
+
+
+async def _ask_again(
+    left_out: dict[int, str], transcript: str, grader: LLMClient
+) -> dict[int, Any]:
+    try:
+        return await _ask(left_out, transcript, grader)
+    except Exception:
+        # They stay without a verdict, and an item without one fails.
+        return {}
 
 
 def _name(item: str) -> str:
