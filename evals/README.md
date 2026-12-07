@@ -56,11 +56,14 @@ the model's prompt cache and input written to it at their own rates.
 ```bash
 uv run python -m ofd_evals show --failed   # transcripts of the latest failed runs
 uv run python -m ofd_evals recount evals/results/a evals/results/b --says "on file"
+uv run python -m ofd_evals regrade evals/results/a -n 10   # the rubric grader, ten more times
 ```
 
 `recount` counts again from saved folders, without calling a model: how many runs failed each
 check, in how many a reply has a phrase and, with `--words`, how many replies were the model's
-own and how many a sentence of the business's. The runs behind the published numbers are
+own and how many a sentence of the business's. `regrade` does call a model: it grades saved
+runs again on their rubric items and counts the ones the grader leaves without a verdict or
+grades differently from the saved run. The runs behind the published numbers are
 [a download](../docs/eval-runs.md), with the commands that count them again.
 
 ## Without the guardrails
