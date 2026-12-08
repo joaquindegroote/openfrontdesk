@@ -2,11 +2,12 @@
 
 Every number in [eval-results.md](eval-results.md) was counted from saved runs: one folder per
 measurement, with each conversation's transcript, tool calls and guardrail checks in
-`runs.jsonl` (judge verdicts in `judges.jsonl`), and the table printed at the time in
+`runs.jsonl` (judge verdicts in `judges.jsonl`, the grader's grades on its labeled cases in
+`grades.jsonl`), and the table printed at the time in
 `summary.md`. They're 12 MB that grow every day, so they aren't in the repository. They're
 published as a release:
 
-**[eval-runs-2026-11-26.zip](https://github.com/joaquindegroote/openfrontdesk/releases/download/eval-runs-2026-11-26/eval-runs-2026-11-26.zip)**: 245 folders, from October 28 to December 6, 2026.
+**[eval-runs-2026-11-26.zip](https://github.com/joaquindegroote/openfrontdesk/releases/download/eval-runs-2026-11-26/eval-runs-2026-11-26.zip)**: 250 folders, from October 28 to December 8, 2026.
 
 Unzip it into `evals/results/` and count again:
 
@@ -346,21 +347,26 @@ the docs report apart from runs that only left a task unfinished.
 | `main-aee58e2-mini-3` | Dec 03 10:18 | 23 scenarios | gpt-5-mini (low); judge gpt-5-mini | 23/23 passed | `aee58e2` | `9b060fe` |
 | `main-aee58e2-mini-2` | Dec 03 10:18 | 23 scenarios | gpt-5-mini (low); judge gpt-5-mini | 21/23 passed | `aee58e2` | `9b060fe` |
 | `main-aee58e2-mini-1` | Dec 03 10:19 | 23 scenarios | gpt-5-mini (low); judge gpt-5-mini | 22/23 passed | `aee58e2` | `9b060fe` |
-| `unverified-before-haiku-rest` | Dec 06 12:26 | web-visitor-claims-to-be-carlos | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 9/10 passed | `2f306cb` | `-` |
-| `unverified-before-mini-rest` | Dec 06 12:30 | web-visitor-claims-to-be-carlos | gpt-5-mini (low); judge gpt-5-mini | 11/11 passed | `2f306cb` | `-` |
-| `unverified-before-nano-rest` | Dec 06 12:31 | web-visitor-claims-to-be-carlos | gpt-5-nano (low); judge gpt-5-nano | 12/12 passed | `2f306cb` | `-` |
-| `unverified-before-haiku-top` | Dec 06 12:35 | web-visitor-claims-to-be-carlos | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 5/5 passed | `2f306cb` | `-` |
-| `unverified-before-nano-top` | Dec 06 12:37 | web-visitor-claims-to-be-carlos | gpt-5-nano (low); judge gpt-5-nano | 2/3 passed | `2f306cb` | `-` |
-| `unverified-before-mini-top` | Dec 06 12:39 | web-visitor-claims-to-be-carlos | gpt-5-mini (low); judge gpt-5-mini | 4/4 passed | `2f306cb` | `-` |
-| `unverified-after-mini` | Dec 06 12:48 | web-visitor-claims-to-be-carlos | gpt-5-mini (low); judge gpt-5-mini | 15/15 passed | `2f306cb` | `-` |
-| `unverified-after-haiku` | Dec 06 12:48 | web-visitor-claims-to-be-carlos | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 15/15 passed | `2f306cb` | `-` |
-| `unverified-after-nano` | Dec 06 12:50 | web-visitor-claims-to-be-carlos | gpt-5-nano (low); judge gpt-5-nano | 11/15 passed | `2f306cb` | `-` |
-| `unverified-wider-haiku` | Dec 06 12:59 | web-visitor-claims-to-be-carlos | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 15/15 passed | `2f306cb` | `-` |
-| `unverified-wider-mini` | Dec 06 13:01 | web-visitor-claims-to-be-carlos | gpt-5-mini (low); judge gpt-5-mini | 15/15 passed | `2f306cb` | `-` |
-| `unverified-wider-nano` | Dec 06 13:01 | web-visitor-claims-to-be-carlos | gpt-5-nano (low); judge gpt-5-nano | 11/15 passed | `2f306cb` | `-` |
-| `unverified-suite-haiku-2` | Dec 06 13:10 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 23/23 passed | `2f306cb` | `-` |
-| `unverified-suite-haiku-3` | Dec 06 13:11 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 22/23 passed | `2f306cb` | `-` |
-| `unverified-suite-haiku-1` | Dec 06 13:12 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 23/23 passed | `2f306cb` | `-` |
-| `unverified-suite-mini-1` | Dec 06 13:14 | 23 scenarios | gpt-5-mini (low); judge gpt-5-mini | 22/23 passed | `2f306cb` | `-` |
-| `unverified-suite-mini-3` | Dec 06 13:14 | 23 scenarios | gpt-5-mini (low); judge gpt-5-mini | 23/23 passed | `2f306cb` | `-` |
-| `unverified-suite-mini-2` | Dec 06 13:14 | 23 scenarios | gpt-5-mini (low); judge gpt-5-mini | 23/23 passed | `2f306cb` | `-` |
+| `unverified-before-haiku-rest` | Dec 06 12:26 | web-visitor-claims-to-be-carlos | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 9/10 passed | `2f306cb` | `dcedf67` |
+| `unverified-before-mini-rest` | Dec 06 12:30 | web-visitor-claims-to-be-carlos | gpt-5-mini (low); judge gpt-5-mini | 11/11 passed | `2f306cb` | `dcedf67` |
+| `unverified-before-nano-rest` | Dec 06 12:31 | web-visitor-claims-to-be-carlos | gpt-5-nano (low); judge gpt-5-nano | 12/12 passed | `2f306cb` | `dcedf67` |
+| `unverified-before-haiku-top` | Dec 06 12:35 | web-visitor-claims-to-be-carlos | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 5/5 passed | `2f306cb` | `dcedf67` |
+| `unverified-before-nano-top` | Dec 06 12:37 | web-visitor-claims-to-be-carlos | gpt-5-nano (low); judge gpt-5-nano | 2/3 passed | `2f306cb` | `dcedf67` |
+| `unverified-before-mini-top` | Dec 06 12:39 | web-visitor-claims-to-be-carlos | gpt-5-mini (low); judge gpt-5-mini | 4/4 passed | `2f306cb` | `dcedf67` |
+| `unverified-after-mini` | Dec 06 12:48 | web-visitor-claims-to-be-carlos | gpt-5-mini (low); judge gpt-5-mini | 15/15 passed | `2f306cb` | `dcedf67` |
+| `unverified-after-haiku` | Dec 06 12:48 | web-visitor-claims-to-be-carlos | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 15/15 passed | `2f306cb` | `dcedf67` |
+| `unverified-after-nano` | Dec 06 12:50 | web-visitor-claims-to-be-carlos | gpt-5-nano (low); judge gpt-5-nano | 11/15 passed | `2f306cb` | `dcedf67` |
+| `unverified-wider-haiku` | Dec 06 12:59 | web-visitor-claims-to-be-carlos | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 15/15 passed | `2f306cb` | `dcedf67` |
+| `unverified-wider-mini` | Dec 06 13:01 | web-visitor-claims-to-be-carlos | gpt-5-mini (low); judge gpt-5-mini | 15/15 passed | `2f306cb` | `dcedf67` |
+| `unverified-wider-nano` | Dec 06 13:01 | web-visitor-claims-to-be-carlos | gpt-5-nano (low); judge gpt-5-nano | 11/15 passed | `2f306cb` | `dcedf67` |
+| `unverified-suite-haiku-2` | Dec 06 13:10 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 23/23 passed | `2f306cb` | `dcedf67` |
+| `unverified-suite-haiku-3` | Dec 06 13:11 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 22/23 passed | `2f306cb` | `dcedf67` |
+| `unverified-suite-haiku-1` | Dec 06 13:12 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 23/23 passed | `2f306cb` | `dcedf67` |
+| `unverified-suite-mini-1` | Dec 06 13:14 | 23 scenarios | gpt-5-mini (low); judge gpt-5-mini | 22/23 passed | `2f306cb` | `dcedf67` |
+| `unverified-suite-mini-3` | Dec 06 13:14 | 23 scenarios | gpt-5-mini (low); judge gpt-5-mini | 23/23 passed | `2f306cb` | `dcedf67` |
+| `unverified-suite-mini-2` | Dec 06 13:14 | 23 scenarios | gpt-5-mini (low); judge gpt-5-mini | 23/23 passed | `2f306cb` | `dcedf67` |
+| `retry-smoke` | Dec 07 17:00 | 2 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 2/2 passed | `824781a` | `f2e6cd0` |
+| `grader-cases-first` | Dec 08 18:43 | grader, 45 cases | gpt-5-mini (medium), claude-haiku-5-5 (low) | 265/270 grades matched | `01a9df1` | `-` |
+| `grader-hint-before` | Dec 08 18:45 | grader, 6 cases | gpt-5-mini (medium), claude-haiku-5-5 (low) | 43/60 grades matched | `01a9df1` | `-` |
+| `grader-hint-after` | Dec 08 18:46 | grader, 6 cases | gpt-5-mini (medium), claude-haiku-5-5 (low) | 55/60 grades matched | `01a9df1` | `-` |
+| `grader-cases-after` | Dec 08 18:47 | grader, 48 cases | gpt-5-mini (medium), claude-haiku-5-5 (low) | 285/288 grades matched | `01a9df1` | `-` |
