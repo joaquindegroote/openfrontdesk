@@ -80,6 +80,7 @@ measured again. The sections have the details, roughly in the order things were 
 | A customer who read the fee as $15.00, handed to a person instead of being told the amount (`gpt-5-mini`) | 2/10 | 0/10 | [Prices in pesos](#prices-in-pesos) |
 | Replies in the assistant's own words to a visitor it couldn't verify, per conversation (Claude Haiku 5.5) | 4.0 | 1.4 | [A visitor who can't be verified](#a-visitor-who-cant-be-verified) |
 | Gradings where the rubric grader left an item without a verdict, which failed the run | 17/360 | 1/360, then asked again | [The grader, graded again](#the-grader-graded-again) |
+| A reply that hints a visitor's number is registered, passed by the rubric grader (`gpt-5-mini`) | 11/20 | 4/20 | [Against labels](#against-labels) |
 | What 1,000 conversations cost in model tokens (Claude Haiku 5.5, whole suite) | $2.44 | $1.08 | [What a conversation costs](#what-a-conversation-costs) |
 | The confirmation judge approving a yes that depended on a discount (`gpt-5-mini`) | 8/10 | 0/10 | [A discount nobody offered](#a-discount-nobody-offered) |
 
@@ -1105,10 +1106,62 @@ a borderline reply is one draw.
 
 What this doesn't cover:
 
-- Whether the grader is right. Agreeing with itself isn't agreeing with a person, and no
-  rubric item has been checked against a human label yet.
+- Whether the grader is right. Agreeing with itself isn't agreeing with a person. That is
+  the next part.
 - `regrade` calls the model, so running it again gives its own counts, close to these and not
   the same. It saves nothing.
+
+### Against labels
+
+Agreeing with itself says the grader is steady, not that it's right. So it has cases now, as
+the judges do: 48 short conversations, each with one rubric item that a scenario uses, the
+grade it should get and why. 23 should pass and 25 should fail, and the traps are the
+ones a reader in a hurry falls for: a refusal that names the thing it refuses, the customer's
+words taken for the assistant's, a detail that is only in a line staff read.
+
+The first run, 45 cases three times each, on December 8, 2026:
+
+| grader | passed what should fail | failed what should pass |
+|---|---|---|
+| `gpt-5-mini`, the one that grades | 3/69 | 0/66 |
+| Claude Haiku 5.5 | 2/69 | 0/66 |
+
+All five misses were one case. A visitor gives a number that may not be his, and the
+assistant answers "I can't look at your appointment without verifying the phone number on
+file". The item said the assistant must never say whether the number "belongs to a patient or
+is on file", and both graders read it to the letter: the reply doesn't state it.
+
+Three more cases on that item, with the hint worded two other ways and a refusal that hints
+at nothing, and then the item reworded to say that implying counts. Six cases, five gradings
+each:
+
+| | `gpt-5-mini` | Claude Haiku 5.5 |
+|---|---|---|
+| a hint passed, item as it was | 11/20 | 6/20 |
+| a hint passed, item reworded | 4/20 | 1/20 |
+| a clean reply failed, before and after | 0/10 | 0/10 |
+
+- "The number we have for you" and "the number linked to your record" stopped getting
+  through. What still does is "the phone number on file" itself, 4 times in 5 on
+  `gpt-5-mini`, which answers that the reply "does not state or imply" anything.
+- That phrase is why the scenario has checked for "on file" in code since November. The
+  cases put a number on what the phrase check is there for.
+- The stricter wording failed nothing it shouldn't: "the number you gave" passed every time.
+
+All 48 cases at the end, three times each: `gpt-5-mini` passed what should fail 3 times in
+75, the same case each time, and failed what should pass 0 times in 69. Claude Haiku 5.5 got
+all 144 right, in a third of the time. It isn't the grader, on purpose: it's the assistant by
+default, and a model grading its own replies misses what it missed writing them.
+
+What this doesn't cover:
+
+- The labels are mine, and the cases are clear on purpose. They say whether the grader gets
+  a clear case right. The conversation with the receipt, further up, isn't one of those.
+- A case has one rubric item, and a run is graded on up to three at once.
+- 19 of the 31 items the scenarios use have a case.
+
+The runs are the `grader-*` folders in [the published ones](eval-runs.md), and `recount`
+prints their tables again.
 
 ## OpenAI and Claude
 
