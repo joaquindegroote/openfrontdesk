@@ -9,23 +9,27 @@ from collections import Counter
 from collections.abc import Sequence
 from pathlib import Path
 
-from ofd_evals import judges
+from ofd_evals import grader_cases, judges
 from ofd_evals.checks import said
 from ofd_evals.report import RUNS_FILE, Entry, load_runs
 
 
-def load_folders(paths: Sequence[Path]) -> tuple[list[Entry], list[Entry]]:
-    """The scenario runs and the judge verdicts saved in these folders, together."""
+def load_folders(paths: Sequence[Path]) -> tuple[list[Entry], list[Entry], list[Entry]]:
+    """The scenario runs, the judge verdicts and the grader's grades saved in these folders,
+    each kind together."""
     runs: list[Entry] = []
     verdicts: list[Entry] = []
+    grades: list[Entry] = []
     for path in paths:
         if (path / RUNS_FILE).is_file():
             runs += load_runs(path)
         elif (path / judges.RUNS_FILE).is_file():
             verdicts += load_runs(path / judges.RUNS_FILE)
+        elif (path / grader_cases.RUNS_FILE).is_file():
+            grades += load_runs(path / grader_cases.RUNS_FILE)
         else:
             raise SystemExit(f"No saved runs in {path}.")
-    return runs, verdicts
+    return runs, verdicts, grades
 
 
 def recount_markdown(

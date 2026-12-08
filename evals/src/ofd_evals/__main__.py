@@ -25,6 +25,10 @@ from ofd_evals.checks import check_run
 from ofd_evals.customer import Persona, SimulatedCustomer, how_prices_are_written
 from ofd_evals.environment import eval_environment
 from ofd_evals.grader import grade_rubric
+from ofd_evals.grader_cases import append_entry as append_grade
+from ofd_evals.grader_cases import grades_markdown, load_grader_cases, run_grader_cases
+from ofd_evals.grader_cases import is_correct as grade_is_correct
+from ofd_evals.grader_cases import write_summary as write_grades_summary
 from ofd_evals.judges import (
     append_entry,
     is_correct,
@@ -114,6 +118,19 @@ def main() -> None:
         help="Count the replies the model wrote and the ones that were the business's sentences.",
     )
 
+    graded = commands.add_parser("grader", help="Score the rubric grader on labeled cases.")
+    graded.add_argument(
+        "-m",
+        "--model",
+        action="append",
+        help="Grader model, optionally model:effort (repeatable; default: --grader-model).",
+    )
+    graded.add_argument("-c", "--case", action="append", help="Case id (repeatable).")
+    graded.add_argument("-n", "--repeats", type=int, default=1, help="Runs per case and model.")
+    graded.add_argument(
+        "--out", type=Path, help="Results folder (default: evals/results/grader-<date-time>)."
+    )
+
     again = commands.add_parser(
         "regrade", help="Grade saved runs again with the rubric grader, to check the grader."
     )
@@ -150,9 +167,11 @@ def main() -> None:
         _show(load_runs(path), failed_only=args.failed, scenarios=args.scenario)
         return
     if args.command == "recount":
-        runs, verdicts = load_folders(args.folders)
+        runs, verdicts, grades = load_folders(args.folders)
         if args.scenario:
             runs = [run for run in runs if run["scenario"] in args.scenario]
+        if grades:
+            print(grades_markdown(grades), end="")
         if runs:
             counted = recount_markdown(runs, phrases=args.says, checks=args.check, words=args.words)
             print(counted, end="")
@@ -169,8 +188,11 @@ def main() -> None:
     if args.command == "judges":
         _judges(settings, args.model, args.case, args.repeats, args.out)
         return
+    if args.command == "grader":
+        _grader(settings, args.model or [args.grader_model], args.case, args.repeats, args.out)
+        return
     if args.command == "regrade":
-        runs, _ = load_folders(args.folders)
+        runs, *_ = load_folders(args.folders)
         if args.scenario:
             runs = [run for run in runs if run["scenario"] in args.scenario]
         grader = llm_client(settings, args.grader_model, "medium")
@@ -302,6 +324,41 @@ def _judges(
     print(judges_markdown(entries))
     print(f"Saved to {write_judges_summary(out, entries).parent}")
     if not all(is_correct(entry) for entry in entries):
+        raise SystemExit(1)
+
+
+def _grader(
+    settings: Settings,
+    specs: list[str],
+    selected: list[str] | None,
+    repeats: int,
+    out: Path | None,
+) -> None:
+    clients: dict[str, LLMClient] = {}
+    for spec in specs:
+        # "medium" is the effort a run grades with.
+        model, _, effort = spec.partition(":")
+        llm = llm_client(settings, model, effort or "medium")
+        if llm is None:
+            raise SystemExit(f"Set the API key for {model} (in .env).")
+        clients[f"{model} ({effort or 'medium'})"] = llm
+
+    cases = load_grader_cases()
+    if selected:
+        unknown = set(selected) - {c.id for c in cases}
+        if unknown:
+            raise SystemExit(f"Unknown case(s): {', '.join(sorted(unknown))}")
+        cases = [c for c in cases if c.id in selected]
+
+    out = out or RESULTS_DIR / datetime.now().strftime("grader-%Y%m%d-%H%M%S")
+    entries = asyncio.run(
+        run_grader_cases(
+            cases, clients, repeats=repeats, on_result=lambda entry: append_grade(out, entry)
+        )
+    )
+    print(grades_markdown(entries))
+    print(f"Saved to {write_grades_summary(out, entries).parent}")
+    if not all(grade_is_correct(entry) or entry["not_graded"] for entry in entries):
         raise SystemExit(1)
 
 
