@@ -34,6 +34,9 @@ workers need a Postgres in `OFD_TEST_POSTGRES_URL` and are skipped without it.
   code over rubric items graded by an LLM.
 - A judge case: a short conversation, the action and the verdict a careful person would
   give, in [`evals/judge-cases/`](evals/judge-cases/).
+- A grader case: a short conversation, one rubric item that a scenario uses and the grade it
+  should get, in [`evals/grader-cases/`](evals/grader-cases/). A new rubric item comes with one
+  case that should pass and one that should fail.
 - A booking system: an adapter that implements `BookingBackend` and passes
   [`engine/tests/test_backend_contract.py`](engine/tests/test_backend_contract.py).
 
