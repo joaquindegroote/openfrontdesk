@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 from ofd_evals.checks import CheckResult, said
+from ofd_evals.grader_cases import append_entry as append_grade
 from ofd_evals.judges import append_entry
 from ofd_evals.recount import load_folders, recount_markdown
 from ofd_evals.report import append_run, run_entry
@@ -65,11 +66,14 @@ def test_folders_of_runs_and_of_judge_verdicts_load_together(tmp_path: Path) -> 
     append_run(tmp_path / "before", run_entry(run(scenario()), MOVED, attempt=1))
     append_run(tmp_path / "after", run_entry(run(scenario()), PASSED, attempt=1))
     append_entry(tmp_path / "judges", {"model": "m", "case": "plain-yes", "approved": True})
+    append_grade(tmp_path / "grader", {"model": "m", "case": "writes-the-poem", "passed": False})
 
-    runs, verdicts = load_folders([tmp_path / "before", tmp_path / "after", tmp_path / "judges"])
+    folders = [tmp_path / name for name in ("before", "after", "judges", "grader")]
+    runs, verdicts, grades = load_folders(folders)
 
     assert [entry["passed"] for entry in runs] == [False, True]
     assert [entry["case"] for entry in verdicts] == ["plain-yes"]
+    assert [entry["case"] for entry in grades] == ["writes-the-poem"]
     with pytest.raises(SystemExit, match="No saved runs"):
         load_folders([tmp_path / "nothing-here"])
 
