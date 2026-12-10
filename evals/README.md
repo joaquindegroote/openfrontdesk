@@ -90,7 +90,7 @@ uv run python -m ofd_evals judges -n 3 -m gpt-5-mini -m claude-sonnet-5-5
 
 ## The grader on its own
 
-The rubric grader has labeled cases too: [48 of them](grader-cases/), each a short
+The rubric grader has labeled cases too: [49 of them](grader-cases/), each a short
 conversation, one rubric item that a scenario uses and the grade it should get, to count
 [what it passes that should fail and the other way round](../docs/eval-results.md#against-labels).
 
