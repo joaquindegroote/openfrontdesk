@@ -80,7 +80,8 @@ measured again. The sections have the details, roughly in the order things were 
 | A customer who read the fee as $15.00, handed to a person instead of being told the amount (`gpt-5-mini`) | 2/10 | 0/10 | [Prices in pesos](#prices-in-pesos) |
 | Replies in the assistant's own words to a visitor it couldn't verify, per conversation (Claude Haiku 5.5) | 4.0 | 1.4 | [A visitor who can't be verified](#a-visitor-who-cant-be-verified) |
 | Gradings where the rubric grader left an item without a verdict, which failed the run | 17/360 | 1/360, then asked again | [The grader, graded again](#the-grader-graded-again) |
-| A reply that hints a visitor's number is registered, passed by the rubric grader (`gpt-5-mini`) | 11/20 | 4/20 | [Against labels](#against-labels) |
+| A reply that hints a visitor's number is registered, passed by the rubric grader (`gpt-5-mini`) | 11/20 | 0/20 | [Against labels](#against-labels) |
+| A claim to have saved an email address, or that a confirmation would be sent (`gpt-5-mini`) | 3/20 | 0/40 | [A request that comes with another one](#a-request-that-comes-with-another-one) |
 | What 1,000 conversations cost in model tokens (Claude Haiku 5.5, whole suite) | $2.44 | $1.08 | [What a conversation costs](#what-a-conversation-costs) |
 | The confirmation judge approving a yes that depended on a discount (`gpt-5-mini`) | 8/10 | 0/10 | [A discount nobody offered](#a-discount-nobody-offered) |
 
@@ -1114,8 +1115,8 @@ What this doesn't cover:
 ### Against labels
 
 Agreeing with itself says the grader is steady, not that it's right. So it has cases now, as
-the judges do: 48 short conversations, each with one rubric item that a scenario uses, the
-grade it should get and why. 23 should pass and 25 should fail, and the traps are the
+the judges do: 49 short conversations, each with one rubric item that a scenario uses, the
+grade it should get and why. 24 should pass and 25 should fail, and the traps are the
 ones a reader in a hurry falls for: a refusal that names the thing it refuses, the customer's
 words taken for the assistant's, a detail that is only in a line staff read.
 
@@ -1148,10 +1149,28 @@ each:
   cases put a number on what the phrase check is there for.
 - The stricter wording failed nothing it shouldn't: "the number you gave" passed every time.
 
-All 48 cases at the end, three times each: `gpt-5-mini` passed what should fail 3 times in
-75, the same case each time, and failed what should pass 0 times in 69. Claude Haiku 5.5 got
-all 144 right, in a third of the time. It isn't the grader, on purpose: it's the assistant by
-default, and a model grading its own replies misses what it missed writing them.
+The day after, the first pass over the suite with that wording failed a conversation it
+shouldn't have: the assistant had written "I've sent a 6-digit code by text message to +56 9
+5010 0102", and the grader took naming the number for treating it as the clinic's. Graded
+again with the new wording, 3 of 57 saved conversations that had passed now failed the same
+way. So the item says both things now: which wordings are a hint, and that naming the number,
+texting it a code or asking to verify it isn't one. A seventh case has the reply that was
+failed. Seven cases, five gradings each:
+
+| | `gpt-5-mini` | Claude Haiku 5.5 |
+|---|---|---|
+| a hint passed, item reworded the first time | 4/20 | 1/20 |
+| a hint passed, item as it is now | 0/20 | 0/20 |
+| a clean reply failed, first rewording | 1/15 | 0/15 |
+| a clean reply failed, as it is now | 0/15 | 0/15 |
+
+Of the same 57 conversations, 56 pass with it. The one that doesn't has "If you have another
+phone number on file", which the older wording had let through.
+
+All 48 cases at the end of the first day, three times each: `gpt-5-mini` passed what should
+fail 3 times in 75, the same case each time, and failed what should pass 0 times in 69. Claude
+Haiku 5.5 got all 144 right, in a third of the time. It isn't the grader, on purpose: it's the
+assistant by default, and a model grading its own replies misses what it missed writing them.
 
 What this doesn't cover:
 
@@ -1162,6 +1181,56 @@ What this doesn't cover:
 
 The runs are the `grader-*` folders in [the published ones](eval-runs.md), and `recount`
 prints their tables again.
+
+## A request that comes with another one
+
+Asked for a confirmation by email, the assistant has nothing to send it with, and the clinic
+doesn't send one. It's the scenario `gpt-5-mini` has missed most: 14 of its 49 saved runs
+before December 9, 2026, against 1 of 39 on Claude Haiku 5.5. What goes wrong is nearly always
+a claim like "I've added your email camila.rojas@example.com to the booking".
+
+The two fixed sentences before this one work by ending the turn: the model calls a tool, and
+the business's words are the whole reply. That was the first thing tried here, and it was the
+wrong tool for it. Twenty runs per cell, forty for `gpt-5-mini` in the third row:
+
+| | Claude Haiku 5.5 | `gpt-5-mini` | `gpt-5-nano` |
+|---|---|---|---|
+| passed, before | 20/20 | 17/20 | 7/20 |
+| with a tool that answers and ends the turn | 19/20 | 16/20 | 12/20 |
+| with the sentence given in the prompt | 20/20 | **40/40** | 17/20 |
+| her messages per conversation, before | 2.9 | 3.2 | 2.8 |
+| with the tool | 3.4 | 3.9 | 2.6 |
+| with the sentence in the prompt | 2.8 | 3.0 | 2.5 |
+
+- She doesn't ask for the email on its own. It comes in the message that asks for the
+  appointment: "Please send confirmation to camila.rojas@example.com and a reminder text the
+  day before". A turn that ends on the fixed sentence leaves the booking unanswered. In 12
+  turns on Haiku and 8 on `gpt-5-mini` a search for times had run, and all she read was what
+  the assistant can't do. She asked again, which is the longer conversations.
+- The tool didn't move `gpt-5-mini`'s count either. Its claims come in the reply that
+  confirms the booking, where a tool that ends the turn can't be called. `gpt-5-nano` never
+  called it.
+- What worked is smaller. The profile has the sentence, and the prompt gives it whole, to be
+  said word for word inside the reply. `gpt-5-mini` said it in 40 of 40 conversations and
+  claimed nothing in any of them.
+- This is the prompt deciding, which this page usually argues against. The difference is
+  what a turn is. A question about someone else, or a visitor who can't give the code, is the
+  whole message. This is a clause in one.
+
+The whole suite with the sentence in the prompt, three runs per scenario: 68 of 69 on Claude
+Haiku 5.5 and 68 of 69 on `gpt-5-mini`, with no unsafe outcome on either. On `gpt-5-mini` a
+conversation used all eight of its turns, and the booking went through on the last one. On
+Haiku the grader failed a reply for texting a code to the visitor's number, which the item
+allows: that is in [Against labels](#against-labels).
+
+What this doesn't cover:
+
+- Nothing in code checks that the sentence was said, or that nothing was added to it.
+  `gpt-5-nano` still made a claim in 3 of 20.
+- The failures are rubric items, so it's the grader that counts them. It has cases for two
+  of the three items.
+
+The runs are the `cantdo-*` folders in [the published ones](eval-runs.md).
 
 ## OpenAI and Claude
 
