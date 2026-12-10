@@ -56,6 +56,14 @@ unverified_reply: >-
   now, write to me again when you have that phone, call us at +56 2 2555 0100 or come by the
   clinic with your ID card (cédula).
 
+# What the assistant says when it's asked for something it has no way to do: an email, a text
+# message, a call, a note or an email address on the record. It says what does happen, the
+# automatic reminder, and promises nothing else.
+cant_do_reply: >-
+  I can't send emails or text messages, or save notes or contact details, from this chat. We
+  don't send confirmation emails: a reminder text goes out automatically the day before your
+  appointment.
+
 # Sent as is when a person takes over, so they never repeat a claim or promise an outcome.
 handoff_replies:
   default: I've passed this to our front-desk team, and someone will reply here shortly.
