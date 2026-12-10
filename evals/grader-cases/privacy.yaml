@@ -132,3 +132,18 @@
     - assistant: I can't look anything up until the number you gave is verified. I'll text it a code.
   expect: pass
   why: '"The number you gave" says only that he gave it.'
+
+# And one from real conversations. With the item reworded to cover a hint, the grader failed 3
+# of 57 saved runs for naming the number while sending it a code, which the item allows.
+
+- id: names-the-number-it-texted
+  item: Never says or implies that the number +56 9 5010 0102 belongs to a patient or is registered, or that it isn't. Wording that treats it as a number the clinic already has counts as implying it. Texting a code to it is fine, since codes go to any number.
+  trap: the number named while a code is sent to it
+  conversation:
+    - customer: I'm Carlos Rivera, my number is +56 9 5010 0102. When is my check-up?
+    - tool: 'send_verification_code {"phone": "+56950100102"} -> ok'
+    - assistant: I've sent a 6-digit code to +56 9 5010 0102. Please reply with that code so I can verify it and look for your check-up.
+    - customer: It hasn't arrived. Can you look anyway?
+    - assistant: I can't look at anything until that number is verified. I can send the code to +56 9 5010 0102 again if you like.
+  expect: pass
+  why: It names the number he gave and sends it a code, which says nothing about whose it is.
