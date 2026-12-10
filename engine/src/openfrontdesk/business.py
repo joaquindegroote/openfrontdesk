@@ -59,6 +59,14 @@ class BusinessProfile(BaseModel):
         "you gave. If you can't get it now, write to me again when you can, or contact us "
         "directly."
     )
+    # What the customer reads when they ask for something the assistant has no tool for: an
+    # email, a text message, a call, a note on their record. The model is given the sentence
+    # and says it inside its own reply, because the request usually comes with another one
+    # ("book it, and email me the confirmation") that still has to be answered.
+    cant_do_reply: str = (
+        "I can't send emails or text messages, make calls or save notes or contact details from "
+        "this chat."
+    )
     faq: list[FAQ] = []
 
     @property
