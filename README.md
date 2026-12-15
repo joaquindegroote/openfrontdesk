@@ -55,9 +55,12 @@ each with the section it comes from. The runs they were counted from
 | A late fee charged after the customer was told cancelling was free (gpt-5-mini, gpt-5-nano) | 3/12 | 0/20 |
 
 Claude Haiku 5.5 runs by default. On [a pass over the whole suite from a clean checkout](docs/eval-results.md#where-it-stands),
-three runs per scenario on commit `aee58e2`, it passed 68 of 69 runs and gpt-5-mini 66 of 69,
-at 2.6 s and 6.3 s per turn. The samples are small and the customers are simulated, which is
-the first thing under [Limitations](#limitations).
+three runs per scenario on commit `35f5e07`, it passed 69 of 69 runs, at 2.4 s per turn. The
+rows that name gpt-5-mini and gpt-5-nano were measured before OpenAI shut those models down
+on December 11, 2026. Claude Sonnet 5.5 plays the customer and grades since then, and the
+OpenAI model that took their place hasn't been through the suite as the assistant. The
+samples are small and the customers are simulated, which is the first thing under
+[Limitations](#limitations).
 
 ## Why I built this
 

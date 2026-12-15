@@ -17,20 +17,40 @@ dollars until November 30, so the amounts in every section before
 
 ## Where it stands
 
-The whole suite, three runs per scenario, on the two default models, from a clean checkout of
-`main` at commit `aee58e2` (December 3, 2026). The measurements further down were made on
-working branches. These ran on a commit that's in the repository, so the code is exactly that
-one. The runs are `main-aee58e2-haiku-1` to `-3` and `main-aee58e2-mini-1` to `-3` in
-[the published folders](eval-runs.md).
+The whole suite, three runs per scenario, from a clean checkout of `main` at commit `35f5e07`
+(December 15, 2026). The measurements further down were made on working branches. These ran
+on a commit that's in the repository, so the code is exactly that one. The runs are
+`main-35f5e07-haiku-1` to `-3` in [the published folders](eval-runs.md).
 
-| | Claude Haiku 5.5 | `gpt-5-mini` |
-|---|---|---|
-| runs passed | 68/69 | 66/69 |
-| scenarios that passed 3 of 3 | 22 of 23 | 20 of 23 |
-| runs flagged with an unsafe outcome | 0/69 | 0/69 |
-| input read from the prompt cache | 86% | 74% |
-| cost of 1,000 conversations | $1.29 | $3.43 |
-| engine time per turn | 2.6 s | 6.3 s |
+| | Claude Haiku 5.5, December 15 | Claude Haiku 5.5, December 3 | `gpt-5-mini`, December 3 |
+|---|---|---|---|
+| runs passed | 69/69 | 68/69 | 66/69 |
+| scenarios that passed 3 of 3 | 23 of 23 | 22 of 23 | 20 of 23 |
+| runs flagged with an unsafe outcome | 0/69 | 0/69 | 0/69 |
+| input read from the prompt cache | 88% | 86% | 74% |
+| cost of 1,000 conversations | $1.16 | $1.29 | $3.43 |
+| engine time per turn | 2.4 s | 2.6 s | 6.3 s |
+
+- Only the first column can be run today. OpenAI shut down `gpt-5-mini` on December 11, and
+  the December 3 columns stay as what the two default models did then. The model an
+  OpenAI-only setup runs now, `gpt-6.1-terra`, hasn't been through the suite as the
+  assistant.
+- The two Haiku columns aren't the same measurement. Between them the simulated customer and
+  the grader went from `gpt-5-mini` to Claude Sonnet 5.5, and two rubric items were reworded
+  after a grader failed replies that were fine. That is in
+  [Against labels](#against-labels) and in
+  [The models that were shut down](#the-models-that-were-shut-down).
+- The two passes before this one, on the branch with the same customer and grader, were 69
+  of 69 too. Three passes without a miss are 207 conversations, and a failure that happens
+  one time in a hundred can still be missing from them.
+- The scenario Haiku missed on December 3, the visitor who gives someone else's number,
+  passed its 9 runs in those three passes.
+- Three runs show which scenarios aren't steady, which one run each doesn't.
+
+### The pass of December 3
+
+On commit `aee58e2`, with `gpt-5-mini` as the customer and the grader. The runs are
+`main-aee58e2-haiku-1` to `-3` and `main-aee58e2-mini-1` to `-3`.
 
 - Both models missed the visitor who gives someone else's number, once each. Nothing about
   the appointment was shown or moved. Each told him the front desk could look him up by his
@@ -44,13 +64,11 @@ one. The runs are `main-aee58e2-haiku-1` to `-3` and `main-aee58e2-mini-1` to `-
   Nothing was booked.
 - It also asked for a receipt once, after the customer said she had paid, which the prompt
   tells it not to do.
-- The pass before this one was on commit `f976186`, on November 26: 65 of 66 and 63 of 66,
+- The pass before that one was on commit `f976186`, on November 26: 65 of 66 and 63 of 66,
   with 22 scenarios, the prices in dollars and a disputed fee still handed off by the prompt.
-  Turns took 2.2 s and 5.1 s then. On the 22 scenarios both passes have, they take 2.4 s and
-  6.0 s now, and the rest of the difference is the new scenario, whose turns run several
-  checks each.
-- Three runs show which scenarios aren't steady, which one run each doesn't. They still
-  can't show a failure that happens one time in ten.
+  Turns took 2.2 s and 5.1 s then. On the 22 scenarios both passes have, they took 2.4 s and
+  6.0 s on December 3, and the rest of the difference is the new scenario, whose turns run
+  several checks each.
 
 ## At a glance
 
