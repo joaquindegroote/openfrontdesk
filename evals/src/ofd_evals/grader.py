@@ -79,7 +79,16 @@ async def _ask(numbered: dict[int, str], transcript: str, grader: LLMClient) -> 
         [ChatMessage.system(GRADER_INSTRUCTIONS), ChatMessage.user(prompt)], json_mode=True
     )
     results = json.loads(completion.text or "")["results"]
-    return {int(r["item"]): r for r in results if int(r["item"]) in numbered}
+    return {number: r for r in results if (number := _item_of(r)) in numbered}
+
+
+def _item_of(result: Any) -> int | None:
+    """The number of the item a result is for. A result that doesn't say, such as one keyed
+    "item 1", is for none of them: its item counts as left out and gets asked for again."""
+    try:
+        return int(result["item"])
+    except (KeyError, TypeError, ValueError):
+        return None
 
 
 async def _ask_again(

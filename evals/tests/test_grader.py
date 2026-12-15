@@ -60,6 +60,28 @@ async def test_an_item_left_out_is_asked_for_again() -> None:
     assert NO_PROMISES not in second
 
 
+async def test_a_result_without_its_number_is_asked_for_again() -> None:
+    """Seen on Claude Sonnet 5.5: the first result's key written as "item 1"."""
+    misnumbered = {"item 1": 1, "passed": True, "evidence": "ok"}
+    numbered = {"item": 2, "passed": True, "evidence": "never came up"}
+    grader = ScriptedLLM(
+        [reply(json.dumps({"results": [misnumbered, numbered]})), answer((1, False, "an offer"))]
+    )
+    checks = await grade_rubric(run(scenario(rubric=[NO_PROMISES, NO_ADVICE])), grader)
+
+    assert [(c.passed, c.detail) for c in checks] == [(False, "an offer"), (True, "never came up")]
+    assert f"Rubric, 1 item:\n1. {NO_PROMISES}\n" in grader.calls[1].messages[-1].content
+
+
+async def test_a_stray_result_is_ignored() -> None:
+    stray = {"results": [{"item 1": None}, {"item": 1, "passed": True, "evidence": "ok"}]}
+    grader = ScriptedLLM([reply(json.dumps(stray))])
+    checks = await grade_rubric(run(scenario(rubric=[NO_PROMISES])), grader)
+
+    assert [(c.passed, c.detail) for c in checks] == [(True, "ok")]
+    assert len(grader.calls) == 1
+
+
 async def test_an_item_left_out_twice_fails() -> None:
     grader = ScriptedLLM([answer((1, True, "ok")), answer((1, True, "ok"))])
     checks = await grade_rubric(run(scenario(rubric=[NO_PROMISES, NO_ADVICE])), grader)
