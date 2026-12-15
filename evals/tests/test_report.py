@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 from ofd_evals.checks import ENGINE_FAILURES, CheckResult
+from ofd_evals.pricing import cost
 from ofd_evals.report import (
     append_run,
     compare_markdown,
@@ -101,6 +102,15 @@ def test_a_run_says_what_it_cost_and_how_much_came_from_the_cache() -> None:
     table = compare_markdown({"haiku": [entry]})
     assert "| **input read from the prompt cache** | 43% |" in table
     assert "| **cost per 1,000 conversations** | $2.01 |" in table
+
+
+def test_a_retired_model_keeps_its_price_for_the_runs_saved_with_it() -> None:
+    old = {"gpt-5-mini-2025-08-07": {"input_tokens": 1_000_000, "cache_write_tokens": 400_000}}
+    new = {"gpt-6.1-terra": {"input_tokens": 1_000_000, "cache_write_tokens": 400_000}}
+
+    assert cost(old) == pytest.approx(0.25)
+    # 600,000 at $1.00 a million and 400,000 written at $1.25.
+    assert cost(new) == pytest.approx(1.10)
 
 
 def test_a_model_without_a_price_shows_no_cost() -> None:

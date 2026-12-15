@@ -1,5 +1,5 @@
 """What a run's tokens cost. List prices in dollars per million tokens, as the providers
-published them on November 21, 2026. A run on a model that isn't here shows no cost."""
+published them on December 15, 2026. A run on a model that isn't here shows no cost."""
 
 from dataclasses import dataclass
 
@@ -17,11 +17,15 @@ class Price:
 
 
 PRICES = {
-    # Claude writes to the cache at 1.25 times the input price and reads at a fraction of it.
+    # Both providers write to the cache at 1.25 times the input price and read at a fraction
+    # of it.
     "claude-haiku-5-5": Price(input=0.10, output=0.50, cache_read=0.01, cache_write=0.125),
     "claude-sonnet-5-5": Price(input=2.00, output=10.00, cache_read=0.10, cache_write=2.50),
     "claude-opus-5-5": Price(input=4.00, output=20.00, cache_read=0.20, cache_write=5.00),
-    # OpenAI doesn't charge for writing.
+    "gpt-6.1-terra": Price(input=1.00, output=5.00, cache_read=0.05, cache_write=1.25),
+    "gpt-6-luna": Price(input=0.10, output=0.50, cache_read=0.01, cache_write=0.125),
+    # Shut down on December 11, 2026: their last prices, for the runs saved before that.
+    # Writing to the cache cost them nothing more than input.
     "gpt-5-mini": Price(input=0.25, output=2.00, cache_read=0.025, cache_write=0.25),
     "gpt-5-nano": Price(input=0.05, output=0.40, cache_read=0.005, cache_write=0.05),
 }
