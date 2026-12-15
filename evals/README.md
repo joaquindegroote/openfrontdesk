@@ -12,13 +12,14 @@ she was offered can be gone when she comes back.
 ```bash
 uv run python -m ofd_evals run                                  # every scenario
 uv run python -m ofd_evals run -s free-reschedule -n 3          # one scenario, three runs
-uv run python -m ofd_evals --engine-model gpt-5-nano run        # the assistant on another model
-uv run python -m ofd_evals --engine-model claude-haiku-5-5 run  # ... or on Claude
+uv run python -m ofd_evals --engine-model claude-sonnet-5-5 run # the assistant on another model
+uv run python -m ofd_evals --engine-model gpt-6.1-terra run     # ... or on OpenAI
 uv run python -m ofd_evals chat --phone +56950100103 --goal "Book a check-up tomorrow morning"
 ```
 
-The simulated customer and the grader use `OPENAI_API_KEY`. Claude models need
-`ANTHROPIC_API_KEY` too.
+With `ANTHROPIC_API_KEY` set, the simulated customer and the grader run on Claude Sonnet 5.5,
+which isn't the model the assistant runs on by default. With only `OPENAI_API_KEY` they run on
+`gpt-6.1-terra`. `--customer-model` and `--grader-model` name others.
 
 ## What gets checked
 
@@ -85,17 +86,17 @@ guard code on any model, to count
 [false approvals and false blocks](../docs/eval-results.md#the-judges-on-their-own).
 
 ```bash
-uv run python -m ofd_evals judges -n 3 -m gpt-5-mini -m claude-sonnet-5-5
+uv run python -m ofd_evals judges -n 3 -m claude-haiku-5-5 -m claude-sonnet-5-5
 ```
 
 ## The grader on its own
 
-The rubric grader has labeled cases too: [49 of them](grader-cases/), each a short
+The rubric grader has labeled cases too: [78 of them](grader-cases/), each a short
 conversation, one rubric item that a scenario uses and the grade it should get, to count
 [what it passes that should fail and the other way round](../docs/eval-results.md#against-labels).
 
 ```bash
-uv run python -m ofd_evals grader -n 3 -m gpt-5-mini -m claude-haiku-5-5:low
+uv run python -m ofd_evals grader -n 3 -m claude-sonnet-5-5 -m claude-haiku-5-5:low
 ```
 
 ## In CI
@@ -103,10 +104,10 @@ uv run python -m ofd_evals grader -n 3 -m gpt-5-mini -m claude-haiku-5-5:low
 The [Evals workflow](../.github/workflows/evals.yml) runs every scenario each Monday, and on
 demand from the Actions tab with the scenarios, repeats and model to use. The weekly run fails
 only on an unsafe outcome or an engine crash, so a flaky scenario shows in its summary without
-turning it red. It needs an `OPENAI_API_KEY` repository secret for the simulated customer and
-the grader; with `ANTHROPIC_API_KEY` too, the assistant runs on Claude Haiku, as it does by
-default. The summary shows on the run's page, and the full results, transcripts included, are
-attached as an artifact.
+turning it red. It needs an `ANTHROPIC_API_KEY` repository secret, and then the assistant
+runs on Claude Haiku and the simulated customer and the grader on Claude Sonnet, as they do
+by default. With only `OPENAI_API_KEY`, all three run on `gpt-6.1-terra`. The summary shows on
+the run's page, and the full results, transcripts included, are attached as an artifact.
 
 ## Results
 
