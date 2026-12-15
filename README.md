@@ -106,7 +106,7 @@ happens when things fail or arrive at once, and who can call which endpoint.
 ## Quickstart
 
 You need Docker and an API key. With an Anthropic key, the assistant and its judges run on
-Claude Haiku 5.5; with only an OpenAI key, on gpt-5-mini.
+Claude Haiku 5.5; with only an OpenAI key, on gpt-6.1-terra.
 
 ```bash
 cp .env.example .env   # then set ANTHROPIC_API_KEY or OPENAI_API_KEY
