@@ -5,6 +5,7 @@ from functools import partial
 from typing import Any
 
 import pytest
+from ofd_evals.__main__ import harness_model
 from ofd_evals.checks import check_run
 from ofd_evals.environment import eval_environment
 from ofd_evals.scenarios import load_scenarios
@@ -219,3 +220,13 @@ async def test_an_error_that_keeps_coming_back_is_raised_in_the_end() -> None:
     with pytest.raises(ConnectionError, match="still down"):
         await run_to_the_end(start, wait=wait, tell=lambda line: None)
     assert waited == [10.0, 60.0]
+
+
+def test_the_customer_and_the_grader_run_on_a_model_the_assistant_doesnt() -> None:
+    def with_keys(**keys: str) -> Settings:
+        return Settings(_env_file=None, **keys)  # type: ignore[call-arg, arg-type]
+
+    both = with_keys(anthropic_api_key="key", openai_api_key="key")
+    assert harness_model(both) == "claude-sonnet-5-5"
+    assert harness_model(both) != both.llm_model
+    assert harness_model(with_keys(openai_api_key="key")) == "gpt-6.1-terra"

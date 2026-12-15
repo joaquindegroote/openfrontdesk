@@ -6,7 +6,7 @@ uv run python -m ofd_evals show --failed            # the latest results
 uv run python -m ofd_evals compare nano=evals/results/a mini=evals/results/b
 uv run python -m ofd_evals recount evals/results/a evals/results/b --says "on file"
 uv run python -m ofd_evals chat --goal "Book a cleaning next week" --phone +56950100103
-uv run python -m ofd_evals judges -n 3 -m gpt-5-mini -m claude-opus-5-5:medium
+uv run python -m ofd_evals judges -n 3 -m claude-haiku-5-5 -m claude-opus-5-5:medium
 """
 
 import argparse
@@ -59,14 +59,21 @@ from ofd_evals.scenarios import load_scenarios
 from ofd_evals.suite import run_scenario, run_to_the_end
 
 
+def harness_model(settings: Settings) -> str:
+    """What plays the customer and grades the rubric when a run names no model for them. With
+    an Anthropic key it's a Claude model other than the assistant's default, so the grader
+    isn't grading replies its own model wrote."""
+    return "claude-sonnet-5-5" if settings.anthropic_api_key else "gpt-6.1-terra"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         prog="ofd_evals", description=__doc__, formatter_class=argparse.RawTextHelpFormatter
     )
     parser.add_argument("--engine-model", help="Model the assistant runs on (default: settings).")
     parser.add_argument("--judge-model", help="Confirmation judge model (default: settings).")
-    parser.add_argument("--customer-model", default="gpt-5-mini")
-    parser.add_argument("--grader-model", default="gpt-5-mini", help="Grades rubric items.")
+    parser.add_argument("--customer-model", help="Plays the customer (default: by API key).")
+    parser.add_argument("--grader-model", help="Grades rubric items (default: by API key).")
     commands = parser.add_subparsers(dest="command", required=True)
 
     run = commands.add_parser("run", help="Run scenarios.")
@@ -185,6 +192,8 @@ def main() -> None:
 
     overrides = {"llm_model": args.engine_model, "judge_model": args.judge_model}
     settings = Settings().model_copy(update={k: v for k, v in overrides.items() if v})
+    args.customer_model = args.customer_model or harness_model(settings)
+    args.grader_model = args.grader_model or harness_model(settings)
     if args.command == "judges":
         _judges(settings, args.model, args.case, args.repeats, args.out)
         return
