@@ -36,9 +36,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-      # Needed when engine_model is a Claude model.
+      # With this one set, the simulated customer and the grader run on Claude Sonnet 5.5.
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      # Needed when engine_model is an OpenAI model, or when there's no Anthropic key.
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       # Empty runs what a fresh install runs: Claude Haiku 5.5, since the Anthropic key is set.
       ENGINE_MODEL: ${{ inputs.engine_model }}
       SCENARIOS: ${{ inputs.scenarios }}
@@ -48,9 +49,9 @@ jobs:
       PYTHONIOENCODING: utf-8
     steps:
       - name: Check for an API key
-        if: env.OPENAI_API_KEY == ''
+        if: env.ANTHROPIC_API_KEY == '' && env.OPENAI_API_KEY == ''
         run: |
-          echo "::error::Add an OPENAI_API_KEY repository secret to run the evals."
+          echo "::error::Add an ANTHROPIC_API_KEY or OPENAI_API_KEY repository secret to run the evals."
           exit 1
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
