@@ -87,8 +87,10 @@ def _usage(usage: CompletionUsage | None) -> Usage:
     return Usage(
         input_tokens=usage.prompt_tokens,
         output_tokens=usage.completion_tokens,
-        # OpenAI caches a repeated prefix by itself, and writing to its cache costs nothing.
+        # OpenAI caches a repeated prefix by itself. The models that bill what they write
+        # there say how much it was; older ones leave the field out.
         cache_read_tokens=(details.cached_tokens or 0) if details else 0,
+        cache_write_tokens=(getattr(details, "cache_write_tokens", None) or 0) if details else 0,
     )
 
 

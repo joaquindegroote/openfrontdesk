@@ -94,6 +94,19 @@ def test_openai_reports_what_it_read_from_its_cache() -> None:
     assert _usage(None) == Usage()
 
 
+def test_openai_reports_what_it_wrote_to_its_cache() -> None:
+    usage = CompletionUsage.model_validate(
+        {
+            "prompt_tokens": 6816,
+            "completion_tokens": 4,
+            "total_tokens": 6820,
+            "prompt_tokens_details": {"cached_tokens": 0, "cache_write_tokens": 6813},
+        }
+    )
+
+    assert _usage(usage) == Usage(input_tokens=6816, output_tokens=4, cache_write_tokens=6813)
+
+
 def _columns(connection: Connection) -> list[str]:
     return [column["name"] for column in inspect(connection).get_columns("turns")]
 
