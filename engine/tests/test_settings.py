@@ -29,9 +29,9 @@ def test_with_an_anthropic_key_both_run_on_haiku() -> None:
     )
 
 
-def test_with_only_an_openai_key_both_run_on_gpt_5_mini() -> None:
+def test_with_only_an_openai_key_both_run_on_gpt_6_1_terra() -> None:
     configured = settings(openai_api_key="test-key")
-    assert (configured.llm_model, configured.judge_model) == ("gpt-5-mini", "gpt-5-mini")
+    assert (configured.llm_model, configured.judge_model) == ("gpt-6.1-terra", "gpt-6.1-terra")
 
 
 def test_an_empty_reasoning_effort_turns_it_off(monkeypatch: pytest.MonkeyPatch) -> None:

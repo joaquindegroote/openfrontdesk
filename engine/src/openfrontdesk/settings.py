@@ -23,10 +23,10 @@ class Settings(BaseSettings):
         validation_alias=AliasChoices("OFD_ANTHROPIC_API_KEY", "ANTHROPIC_API_KEY"),
     )
     # A model named "claude-..." runs on Anthropic; any other on OpenAI. Left unset, both are
-    # Claude Haiku 5.5 when there's an Anthropic key, and gpt-5-mini otherwise.
+    # Claude Haiku 5.5 when there's an Anthropic key, and gpt-6.1-terra otherwise.
     llm_model: str = ""
     judge_model: str = ""
-    # For reasoning models (gpt-5 family). Lower is faster; unset it for models without it.
+    # For reasoning models. Lower is faster; unset it for models without it.
     llm_reasoning_effort: Literal["minimal", "low", "medium", "high"] | None = "low"
     judge_reasoning_effort: Literal["minimal", "low", "medium", "high"] | None = "low"
     max_agent_steps: int = 8
@@ -56,8 +56,9 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def _default_models(self) -> Self:
         # Haiku was the fastest assistant measured and matched every label as a judge, at the
-        # lowest price (docs/eval-results.md). gpt-5-mini keeps an OpenAI-only setup working.
-        default = "claude-haiku-5-5" if self.anthropic_api_key else "gpt-5-mini"
+        # lowest price (docs/eval-results.md). gpt-6.1-terra keeps an OpenAI-only setup
+        # working: it's what OpenAI replaced gpt-5-mini with.
+        default = "claude-haiku-5-5" if self.anthropic_api_key else "gpt-6.1-terra"
         self.llm_model = self.llm_model or default
         self.judge_model = self.judge_model or default
         return self
