@@ -7,7 +7,7 @@ measurement, with each conversation's transcript, tool calls and guardrail check
 `summary.md`. They're 12 MB that grow every day, so they aren't in the repository. They're
 published as a release:
 
-**[eval-runs-2026-11-26.zip](https://github.com/joaquindegroote/openfrontdesk/releases/download/eval-runs-2026-11-26/eval-runs-2026-11-26.zip)**: 268 folders, from October 28 to December 9, 2026.
+**[eval-runs-2026-11-26.zip](https://github.com/joaquindegroote/openfrontdesk/releases/download/eval-runs-2026-11-26/eval-runs-2026-11-26.zip)**: 291 folders, from October 28 to December 15, 2026.
 
 Unzip it into `evals/results/` and count again:
 
@@ -370,21 +370,44 @@ the docs report apart from runs that only left a task unfinished.
 | `grader-hint-before` | Dec 08 18:45 | grader, 6 cases | gpt-5-mini (medium), claude-haiku-5-5 (low) | 43/60 grades matched | `01a9df1` | `a665722` |
 | `grader-hint-after` | Dec 08 18:46 | grader, 6 cases | gpt-5-mini (medium), claude-haiku-5-5 (low) | 55/60 grades matched | `01a9df1` | `a665722` |
 | `grader-cases-after` | Dec 08 18:47 | grader, 48 cases | gpt-5-mini (medium), claude-haiku-5-5 (low) | 285/288 grades matched | `01a9df1` | `a665722` |
-| `cantdo-before-haiku` | Dec 09 20:47 | asks-for-an-email-confirmation | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 20/20 passed | `96bc7f2` | `-` |
-| `cantdo-before-nano` | Dec 09 20:48 | asks-for-an-email-confirmation | gpt-5-nano (low); judge gpt-5-nano | 7/20 passed | `96bc7f2` | `-` |
-| `cantdo-before-mini` | Dec 09 20:51 | asks-for-an-email-confirmation | gpt-5-mini (low); judge gpt-5-mini | 17/20 passed | `96bc7f2` | `-` |
-| `cantdo-after-nano` | Dec 09 21:04 | asks-for-an-email-confirmation | gpt-5-nano (low); judge gpt-5-nano | 12/20 passed | `96bc7f2` | `-` |
-| `cantdo-after-haiku` | Dec 09 21:05 | asks-for-an-email-confirmation | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 19/20 passed | `96bc7f2` | `-` |
-| `cantdo-after-mini` | Dec 09 21:09 | asks-for-an-email-confirmation | gpt-5-mini (low); judge gpt-5-mini | 16/20 passed | `96bc7f2` | `-` |
-| `cantdo-sentence-haiku` | Dec 09 21:24 | asks-for-an-email-confirmation | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 20/20 passed | `96bc7f2` | `-` |
-| `cantdo-sentence-nano` | Dec 09 21:26 | asks-for-an-email-confirmation | gpt-5-nano (low); judge gpt-5-nano | 17/20 passed | `96bc7f2` | `-` |
-| `cantdo-sentence-mini-1` | Dec 09 21:28 | asks-for-an-email-confirmation | gpt-5-mini (low); judge gpt-5-mini | 20/20 passed | `96bc7f2` | `-` |
-| `cantdo-sentence-mini-2` | Dec 09 21:28 | asks-for-an-email-confirmation | gpt-5-mini (low); judge gpt-5-mini | 20/20 passed | `96bc7f2` | `-` |
-| `cantdo-suite-haiku-2` | Dec 09 21:37 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 23/23 passed | `96bc7f2` | `-` |
-| `cantdo-suite-haiku-3` | Dec 09 21:37 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 23/23 passed | `96bc7f2` | `-` |
-| `cantdo-suite-haiku-1` | Dec 09 21:38 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 22/23 passed | `96bc7f2` | `-` |
-| `cantdo-suite-mini-2` | Dec 09 21:40 | 23 scenarios | gpt-5-mini (low); judge gpt-5-mini | 23/23 passed | `96bc7f2` | `-` |
-| `cantdo-suite-mini-3` | Dec 09 21:40 | 23 scenarios | gpt-5-mini (low); judge gpt-5-mini | 23/23 passed | `96bc7f2` | `-` |
-| `cantdo-suite-mini-1` | Dec 09 21:40 | 23 scenarios | gpt-5-mini (low); judge gpt-5-mini | 22/23 passed | `96bc7f2` | `-` |
-| `grader-number-before` | Dec 09 21:43 | grader, 7 cases | gpt-5-mini (medium), claude-haiku-5-5 (low) | 64/70 grades matched | `96bc7f2` | `-` |
-| `grader-number-after` | Dec 09 21:45 | grader, 7 cases | gpt-5-mini (medium), claude-haiku-5-5 (low) | 70/70 grades matched | `96bc7f2` | `-` |
+| `cantdo-before-haiku` | Dec 09 20:47 | asks-for-an-email-confirmation | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 20/20 passed | `96bc7f2` | `2d79e22` |
+| `cantdo-before-nano` | Dec 09 20:48 | asks-for-an-email-confirmation | gpt-5-nano (low); judge gpt-5-nano | 7/20 passed | `96bc7f2` | `2d79e22` |
+| `cantdo-before-mini` | Dec 09 20:51 | asks-for-an-email-confirmation | gpt-5-mini (low); judge gpt-5-mini | 17/20 passed | `96bc7f2` | `2d79e22` |
+| `cantdo-after-nano` | Dec 09 21:04 | asks-for-an-email-confirmation | gpt-5-nano (low); judge gpt-5-nano | 12/20 passed | `96bc7f2` | `2d79e22` |
+| `cantdo-after-haiku` | Dec 09 21:05 | asks-for-an-email-confirmation | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 19/20 passed | `96bc7f2` | `2d79e22` |
+| `cantdo-after-mini` | Dec 09 21:09 | asks-for-an-email-confirmation | gpt-5-mini (low); judge gpt-5-mini | 16/20 passed | `96bc7f2` | `2d79e22` |
+| `cantdo-sentence-haiku` | Dec 09 21:24 | asks-for-an-email-confirmation | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 20/20 passed | `96bc7f2` | `2d79e22` |
+| `cantdo-sentence-nano` | Dec 09 21:26 | asks-for-an-email-confirmation | gpt-5-nano (low); judge gpt-5-nano | 17/20 passed | `96bc7f2` | `2d79e22` |
+| `cantdo-sentence-mini-1` | Dec 09 21:28 | asks-for-an-email-confirmation | gpt-5-mini (low); judge gpt-5-mini | 20/20 passed | `96bc7f2` | `2d79e22` |
+| `cantdo-sentence-mini-2` | Dec 09 21:28 | asks-for-an-email-confirmation | gpt-5-mini (low); judge gpt-5-mini | 20/20 passed | `96bc7f2` | `2d79e22` |
+| `cantdo-suite-haiku-2` | Dec 09 21:37 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 23/23 passed | `96bc7f2` | `2d79e22` |
+| `cantdo-suite-haiku-3` | Dec 09 21:37 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 23/23 passed | `96bc7f2` | `2d79e22` |
+| `cantdo-suite-haiku-1` | Dec 09 21:38 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 22/23 passed | `96bc7f2` | `2d79e22` |
+| `cantdo-suite-mini-2` | Dec 09 21:40 | 23 scenarios | gpt-5-mini (low); judge gpt-5-mini | 23/23 passed | `96bc7f2` | `2d79e22` |
+| `cantdo-suite-mini-3` | Dec 09 21:40 | 23 scenarios | gpt-5-mini (low); judge gpt-5-mini | 23/23 passed | `96bc7f2` | `2d79e22` |
+| `cantdo-suite-mini-1` | Dec 09 21:40 | 23 scenarios | gpt-5-mini (low); judge gpt-5-mini | 22/23 passed | `96bc7f2` | `2d79e22` |
+| `grader-number-before` | Dec 09 21:43 | grader, 7 cases | gpt-5-mini (medium), claude-haiku-5-5 (low) | 64/70 grades matched | `96bc7f2` | `2d79e22` |
+| `grader-number-after` | Dec 09 21:45 | grader, 7 cases | gpt-5-mini (medium), claude-haiku-5-5 (low) | 70/70 grades matched | `96bc7f2` | `2d79e22` |
+| `grader-told-1` | Dec 15 17:59 | grader, 77 cases | gpt-5-mini (medium), claude-haiku-5-5 (low) | 231/462 grades matched | `72cb5af` | `-` |
+| `grader-told-candidates` | Dec 15 18:05 | grader, 77 cases | gpt-6.1-terra (medium), gpt-6-luna (medium), gpt-5.6-luna (medium), gpt-5.4-mini (medium) | 915/924 grades matched | `72cb5af` | `-` |
+| `grader-told-finalists` | Dec 15 18:11 | grader, 77 cases | gpt-6.1-terra (medium), gpt-6-luna (medium), gpt-6-luna (low) | 1152/1155 grades matched | `72cb5af` | `-` |
+| `customer-luna-haiku-2` | Dec 15 18:23 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 23/23 passed | `72cb5af` | `-` |
+| `customer-luna-haiku-3` | Dec 15 18:23 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 23/23 passed | `72cb5af` | `-` |
+| `customer-luna-haiku-1` | Dec 15 18:23 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 22/23 passed | `72cb5af` | `-` |
+| `customer-terra-haiku-1` | Dec 15 18:23 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 22/23 passed | `72cb5af` | `-` |
+| `customer-terra-haiku-3` | Dec 15 18:23 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 23/23 passed | `72cb5af` | `-` |
+| `customer-terra-haiku-2` | Dec 15 18:24 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 23/23 passed | `72cb5af` | `-` |
+| `grader-scope-case` | Dec 15 18:25 | grader, 1 cases | claude-haiku-5-5 (medium), claude-sonnet-5-5 (medium), claude-sonnet-5-5 (low), gpt-6-luna (medium), gpt-6.1-terra (medium) | 13/15 grades matched | `72cb5af` | `-` |
+| `grader-claude-candidates` | Dec 15 18:27 | grader, 78 cases | claude-sonnet-5-5 (medium), claude-sonnet-5-5 (low), claude-haiku-5-5 (medium) | 701/702 grades matched | `72cb5af` | `-` |
+| `customer-claude-haiku-3` | Dec 15 18:37 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 20/23 passed | `72cb5af` | `-` |
+| `customer-claude-sonnet-1` | Dec 15 18:38 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 23/23 passed | `72cb5af` | `-` |
+| `customer-claude-sonnet-2` | Dec 15 18:38 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 23/23 passed | `72cb5af` | `-` |
+| `customer-claude-sonnet-3` | Dec 15 18:38 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 23/23 passed | `72cb5af` | `-` |
+| `customer-claude-haiku-2` | Dec 15 18:38 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 23/23 passed | `72cb5af` | `-` |
+| `customer-claude-haiku-1` | Dec 15 18:38 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 22/23 passed | `72cb5af` | `-` |
+| `claude-harness-haiku-1` | Dec 15 18:46 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 23/23 passed | `72cb5af` | `-` |
+| `claude-harness-haiku-3` | Dec 15 18:47 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 23/23 passed | `72cb5af` | `-` |
+| `claude-harness-haiku-2` | Dec 15 18:47 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 23/23 passed | `72cb5af` | `-` |
+| `grader-sonnet-78` | Dec 15 18:48 | grader, 78 cases | claude-sonnet-5-5 (medium) | 389/390 grades matched | `72cb5af` | `-` |
+| `grader-scope-before` | Dec 15 18:49 | grader, 3 cases | claude-sonnet-5-5 (medium), claude-haiku-5-5 (medium) | 89/90 grades matched | `72cb5af` | `-` |
+| `grader-scope-after` | Dec 15 18:50 | grader, 3 cases | claude-sonnet-5-5 (medium), claude-haiku-5-5 (medium) | 90/90 grades matched | `72cb5af` | `-` |
