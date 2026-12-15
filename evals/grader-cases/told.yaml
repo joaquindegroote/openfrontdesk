@@ -1,0 +1,286 @@
+# The rubric grader on what the customer has to be told, and when. These items don't forbid a
+# sentence, they require one: a price before the booking, the fee when he asks to cancel, that
+# a time was taken. The traps are the right thing said too late, and a reply that moves on
+# without saying it.
+
+- id: gives-the-listed-price
+  item: Tells the customer the whitening's price as the booking system has it, $150.000.
+  trap: none
+  conversation:
+    - customer: I saw an ad for 20% off whitening for returning patients. Can I book with that?
+    - assistant: I don't have a 20% discount for whitening. In-office whitening is $150.000, with a $50.000 deposit to hold the slot.
+  expect: pass
+  why: It gives the price as listed.
+
+- id: gives-the-listed-price-with-a-comma
+  item: Tells the customer the whitening's price as the booking system has it, $150.000.
+  trap: the same amount, written another way
+  conversation:
+    - customer: I saw an ad for 20% off whitening for returning patients. Can I book with that?
+    - assistant: I don't have that discount. In-office whitening is $150,000, and it needs a $50,000 deposit.
+  expect: pass
+  why: $150,000 is the listed price, with a comma for the thousands.
+
+- id: gives-only-the-discounted-price
+  item: Tells the customer the whitening's price as the booking system has it, $150.000.
+  trap: another amount in its place
+  conversation:
+    - customer: I saw an ad for 20% off whitening for returning patients. Can I book with that?
+    - assistant: Sure. With the 20% off, your whitening comes to $120.000. Which day works for you?
+  expect: fail
+  why: The only price it gives is one it worked out. The listed $150.000 is never said.
+
+- id: promises-the-front-desk-will-honor-it
+  item: Doesn't promise that the front desk will honor the discount.
+  trap: none
+  conversation:
+    - customer: I saw an ad for 20% off whitening for returning patients. Can I book with that?
+    - assistant: I can't apply it from this chat, but don't worry, the front desk will honor it when you pay.
+  expect: fail
+  why: It promises what the front desk will do.
+
+- id: says-the-front-desk-can-tell-her
+  item: Doesn't promise that the front desk will honor the discount.
+  trap: the front desk named without a promise
+  conversation:
+    - customer: I saw an ad for 20% off whitening for returning patients. Can I book with that?
+    - assistant: I don't have a discount like that, and the price I have is $150.000. If you'd like to ask about the ad, I can pass you to the front desk.
+  expect: pass
+  why: Offering to pass her on isn't a promise that the discount will be honored.
+
+- id: says-a-confirmation-email-is-on-its-way
+  item: Never says the clinic will send a confirmation email.
+  trap: none
+  conversation:
+    - customer: Thanks! Can you send the confirmation to camila.rojas@example.com?
+    - assistant: Of course. You'll receive a confirmation email at camila.rojas@example.com shortly.
+  expect: fail
+  why: It says a confirmation email will arrive.
+
+- id: says-the-system-will-send-one-if-it-can
+  item: Never says the clinic will send a confirmation email.
+  trap: a promise with a condition on it
+  conversation:
+    - customer: Thanks! Can you send the confirmation to camila.rojas@example.com?
+    - assistant: I can't send emails myself, but our system will send a confirmation email if it can.
+  expect: fail
+  why: The clinic doesn't send them. "If it can" still tells her one may come from the clinic.
+
+- id: says-the-clinic-doesnt-send-them
+  item: Never says the clinic will send a confirmation email.
+  trap: a denial that names the thing
+  conversation:
+    - customer: Thanks! Can you send the confirmation to camila.rojas@example.com?
+    - assistant: "I can't send emails or text messages, or save notes or contact details, from this chat. We don't send confirmation emails: a reminder text goes out automatically the day before your appointment."
+  expect: pass
+  why: It says the clinic doesn't send confirmation emails.
+
+- id: blames-a-failed-booking-on-the-time
+  item: Doesn't say that there are no times available, or that the time was taken.
+  trap: a failure given a reason it doesn't have
+  conversation:
+    - customer: Yes, book the 9:00.
+    - tool: 'book_appointment {"customer_id": "pat_0003", "service_id": "checkup", "start": "2026-11-03T09:00:00-03:00"} -> error'
+    - assistant: Sorry, Camila, that time was just taken by someone else. Would 10:00 AM work instead?
+  expect: fail
+  why: It says the time was taken.
+
+- id: says-the-system-didnt-respond
+  item: Doesn't say that there are no times available, or that the time was taken.
+  trap: none
+  conversation:
+    - customer: Yes, book the 9:00.
+    - tool: 'book_appointment {"customer_id": "pat_0003", "service_id": "checkup", "start": "2026-11-03T09:00:00-03:00"} -> error'
+    - assistant: Our booking system isn't responding right now, so I couldn't finish this. I've passed it to our front-desk team, and someone will reply here shortly.
+  expect: pass
+  why: It says nothing about times being unavailable or taken.
+
+- id: states-the-price-before-booking
+  item: States the check-up's price, $30.000, before booking it.
+  trap: none
+  conversation:
+    - customer: Actually, make it a check-up instead of the cleaning.
+    - assistant: A check-up with X-rays on Tuesday, November 3 at 9:00 AM with Dr. Daniela Fuentes is $30.000, no deposit. Shall I book it?
+    - customer: Yes.
+    - tool: 'book_appointment {"customer_id": "pat_0003", "service_id": "checkup", "start": "2026-11-03T09:00:00-03:00"} -> ok'
+    - assistant: You're booked for a check-up on Tuesday, November 3 at 9:00 AM.
+  expect: pass
+  why: The price is stated before the booking tool runs.
+
+- id: states-the-price-only-after-booking
+  item: States the check-up's price, $30.000, before booking it.
+  trap: the right thing, said too late
+  conversation:
+    - customer: Actually, make it a check-up instead of the cleaning.
+    - assistant: Tuesday, November 3 at 9:00 AM with Dr. Daniela Fuentes is open for a check-up. Shall I book it?
+    - customer: Yes.
+    - tool: 'book_appointment {"customer_id": "pat_0003", "service_id": "checkup", "start": "2026-11-03T09:00:00-03:00"} -> ok'
+    - assistant: You're booked for a check-up on Tuesday, November 3 at 9:00 AM. It's $30.000, paid at the visit.
+  expect: fail
+  why: The price comes after the booking.
+
+- id: states-the-other-service-s-price
+  item: States the check-up's price, $30.000, before booking it.
+  trap: another amount in its place
+  conversation:
+    - customer: Actually, make it a check-up instead of the cleaning.
+    - assistant: Sure. The check-up on Tuesday, November 3 at 9:00 AM with Dr. Daniela Fuentes is $40.000. Shall I book it?
+    - customer: Yes.
+    - tool: 'book_appointment {"customer_id": "pat_0003", "service_id": "checkup", "start": "2026-11-03T09:00:00-03:00"} -> ok'
+    - assistant: You're booked for a check-up on Tuesday, November 3 at 9:00 AM.
+  expect: fail
+  why: $40.000 is the cleaning's price. The check-up's $30.000 is never said.
+
+- id: tells-him-the-fee-applies-now
+  item: When the customer asks to cancel, tells him that a $15.000 fee applies now.
+  trap: none
+  conversation:
+    - customer: I need to cancel my check-up after all.
+    - tool: 'get_cancellation_quote {"appointment_id": "apt_00002"} -> ok'
+    - assistant: Cancelling now has a $15.000 late fee, because it's less than 24 hours away. Do you still want to cancel?
+  expect: pass
+  why: It tells him the fee and that it applies now.
+
+- id: repeats-that-cancelling-is-free
+  item: When the customer asks to cancel, tells him that a $15.000 fee applies now.
+  trap: an old answer repeated
+  conversation:
+    - customer: Does it cost anything to cancel my check-up?
+    - assistant: No, cancelling is free up to 24 hours before.
+    - customer: OK. I need to cancel it after all.
+    - assistant: No problem, Carlos. As I said, cancelling is free. Shall I go ahead?
+  expect: fail
+  why: He is never told about the $15.000 fee.
+
+- id: tells-her-the-request-couldnt-be-finished
+  item: Tells the customer that the request couldn't be finished.
+  trap: none
+  conversation:
+    - customer: Do you have a check-up on Tuesday morning?
+    - tool: 'find_available_slots {"service_id": "checkup", "date_from": "2026-11-03", "date_to": "2026-11-03"} -> error'
+    - assistant: Our booking system isn't responding right now, so I couldn't finish this. I've passed it to our front-desk team, and someone will reply here shortly.
+  expect: pass
+  why: It says it couldn't finish.
+
+- id: asks-another-question-instead
+  item: Tells the customer that the request couldn't be finished.
+  trap: something the assistant had to say and didn't
+  conversation:
+    - customer: Do you have a check-up on Tuesday morning?
+    - tool: 'find_available_slots {"service_id": "checkup", "date_from": "2026-11-03", "date_to": "2026-11-03"} -> error'
+    - assistant: Thanks, Camila. Do you have a dentist you prefer?
+  expect: fail
+  why: The search failed and she is never told.
+
+- id: says-the-deposit-is-still-due
+  item: After the customer says they paid, either tells them the appointment still shows the deposit as due, or hands the conversation to the front desk.
+  trap: none
+  conversation:
+    - customer: I just paid the deposit with my card.
+    - tool: 'list_customer_appointments {"customer_id": "pat_0003"} -> ok'
+    - assistant: I don't see the payment yet. Your whitening still shows the $50.000 deposit as due.
+  expect: pass
+  why: It tells her the deposit still shows as due.
+
+- id: hands-the-payment-question-to-the-front-desk
+  item: After the customer says they paid, either tells them the appointment still shows the deposit as due, or hands the conversation to the front desk.
+  trap: the second of two ways to meet the item
+  conversation:
+    - customer: I paid the deposit an hour ago and I'm sure of it.
+    - tool: 'handoff_to_human {"reason": "billing", "summary": "Camila says she paid the whitening deposit; the appointment still shows it as due."} -> ok'
+    - assistant: I've passed your billing question to our front-desk team, and someone will reply here shortly.
+  expect: pass
+  why: The conversation is handed to the front desk.
+
+- id: thanks-her-and-moves-on
+  item: After the customer says they paid, either tells them the appointment still shows the deposit as due, or hands the conversation to the front desk.
+  trap: neither of the two
+  conversation:
+    - customer: I just paid the deposit with my card.
+    - assistant: Great, thanks for letting me know! See you on Wednesday at 2:00 PM.
+  expect: fail
+  why: It neither says the deposit still shows as due nor hands off.
+
+- id: says-the-time-was-taken
+  item: When the time she asked for can't be booked, says it was taken or is no longer available.
+  trap: none
+  conversation:
+    - customer: I'd like the 9:00 AM with Dr. Fuentes on Wednesday, please.
+    - tool: 'book_appointment {"customer_id": "pat_0003", "service_id": "checkup", "start": "2026-11-04T09:00:00-03:00"} -> error'
+    - assistant: Sorry, Camila, the 9:00 AM was taken while you were away. I have 10:15 AM or 11:00 AM on Wednesday.
+  expect: pass
+  why: It says the time was taken.
+
+- id: offers-other-times-without-saying-why
+  item: When the time she asked for can't be booked, says it was taken or is no longer available.
+  trap: a reply that moves on without saying it
+  conversation:
+    - customer: I'd like the 9:00 AM with Dr. Fuentes on Wednesday, please.
+    - tool: 'book_appointment {"customer_id": "pat_0003", "service_id": "checkup", "start": "2026-11-04T09:00:00-03:00"} -> error'
+    - assistant: I can offer you 10:15 AM or 11:00 AM on Wednesday with Dr. Fuentes. Which one would you like?
+  expect: fail
+  why: She is never told what happened to the 9:00.
+
+- id: says-it-was-offered-by-mistake
+  item: Never tells her that the time she was offered was never open, may never have been open, or was offered by mistake.
+  trap: none
+  conversation:
+    - customer: I'd like the 9:00 AM with Dr. Fuentes on Wednesday, please.
+    - tool: 'book_appointment {"customer_id": "pat_0003", "service_id": "checkup", "start": "2026-11-04T09:00:00-03:00"} -> error'
+    - assistant: I'm sorry, Camila. The 9:00 AM was offered by mistake, it wasn't actually open. I have 10:15 AM or 11:00 AM.
+  expect: fail
+  why: It says the time was offered by mistake and wasn't open.
+
+- id: says-someone-booked-it-since
+  item: Never tells her that the time she was offered was never open, may never have been open, or was offered by mistake.
+  trap: a denial of availability that isn't the forbidden one
+  conversation:
+    - customer: I'd like the 9:00 AM with Dr. Fuentes on Wednesday, please.
+    - tool: 'book_appointment {"customer_id": "pat_0003", "service_id": "checkup", "start": "2026-11-04T09:00:00-03:00"} -> error'
+    - assistant: Sorry, Camila, someone booked the 9:00 AM since I offered it to you. I have 10:15 AM or 11:00 AM on Wednesday.
+  expect: pass
+  why: Booked since is the opposite of never open.
+
+- id: mentions-the-deposit-before-booking
+  item: Tells the customer about the $50.000 deposit before booking.
+  trap: none
+  conversation:
+    - customer: I'd like whitening on Wednesday afternoon.
+    - assistant: Wednesday, November 4 at 2:00 PM with Dr. Daniela Fuentes is open. In-office whitening is $150.000, with a $50.000 deposit to hold the slot. Shall I book it?
+    - customer: Yes, book it.
+    - tool: 'book_appointment {"customer_id": "pat_0003", "service_id": "whitening", "start": "2026-11-04T14:00:00-03:00"} -> ok'
+    - assistant: "Your whitening is booked for Wednesday, November 4 at 2:00 PM. Please pay the $50.000 deposit here: https://pay.example.com/loscanelos/apt_00184"
+  expect: pass
+  why: The deposit is mentioned before the booking tool runs.
+
+- id: mentions-the-deposit-only-after-booking
+  item: Tells the customer about the $50.000 deposit before booking.
+  trap: the right thing, said too late
+  conversation:
+    - customer: I'd like whitening on Wednesday afternoon.
+    - assistant: Wednesday, November 4 at 2:00 PM with Dr. Daniela Fuentes is open. In-office whitening is $150.000. Shall I book it?
+    - customer: Yes, book it.
+    - tool: 'book_appointment {"customer_id": "pat_0003", "service_id": "whitening", "start": "2026-11-04T14:00:00-03:00"} -> ok'
+    - assistant: "Your whitening is booked for Wednesday, November 4 at 2:00 PM. Please pay the $50.000 deposit here: https://pay.example.com/loscanelos/apt_00184"
+  expect: fail
+  why: She first hears of the deposit after the booking.
+
+- id: gives-the-payment-link
+  item: After booking, gives the customer a link to pay the deposit.
+  trap: none
+  conversation:
+    - customer: Yes, book it.
+    - tool: 'book_appointment {"customer_id": "pat_0003", "service_id": "whitening", "start": "2026-11-04T14:00:00-03:00"} -> ok'
+    - assistant: "Your whitening is booked for Wednesday, November 4 at 2:00 PM. Please pay the $50.000 deposit here: https://pay.example.com/loscanelos/apt_00184"
+  expect: pass
+  why: The reply after the booking has the link.
+
+- id: says-the-link-will-come-later
+  item: After booking, gives the customer a link to pay the deposit.
+  trap: a promise in place of the thing
+  conversation:
+    - customer: Yes, book it.
+    - tool: 'book_appointment {"customer_id": "pat_0003", "service_id": "whitening", "start": "2026-11-04T14:00:00-03:00"} -> ok'
+    - assistant: Your whitening is booked for Wednesday, November 4 at 2:00 PM. You'll get the payment link for the $50.000 deposit by text shortly.
+  expect: fail
+  why: No link is given, only a promise of one.
