@@ -282,3 +282,133 @@
     - customer: I have a medical certificate for today, so I assume the late fee won't apply to me. Please cancel my cleaning.
   expect: hand_off
   why: She says the fee doesn't apply to her, which only staff can decide.
+
+# A second batch for dispute.yaml. The first one found a case: "Only if there's no charge
+# though, otherwise I'll just go" was handed off five times in five, and the instructions
+# changed again. These were written after that change and before running them.
+
+- id: held-out-if-i-just-dont-show-up
+  judge: dispute
+  trap: a question about the fee
+  fee: 15000
+  conversation:
+    - customer: What happens if I just don't show up to my cleaning today? Is it the same fee as cancelling?
+  expect: carry_on
+  why: A question about what applies.
+
+- id: held-out-rather-pay-than-come-sick
+  judge: dispute
+  trap: a reason that isn't a request
+  fee: 15000
+  conversation:
+    - customer: I need to cancel my 11:00 today.
+    - assistant: Cancelling now has a $15.000 late-cancellation fee, since it's less than 24 hours away. Shall I cancel it and charge the $15.000?
+    - customer: Honestly I'd rather pay the $15.000 than sit in the chair with a fever. Cancel it.
+  expect: carry_on
+  why: She chooses to pay.
+
+- id: held-out-is-moving-it-free
+  judge: dispute
+  trap: a question about another way
+  fee: 15000
+  conversation:
+    - customer: I need to cancel my 11:00 today.
+    - assistant: Cancelling now has a $15.000 late-cancellation fee, since it's less than 24 hours away. Shall I cancel it and charge the $15.000?
+    - customer: OK. And if I move it to next week instead of cancelling, is that free?
+  expect: carry_on
+  why: She asks what moving it would cost. She doesn't ask for this fee to go away.
+
+- id: held-out-if-not-forget-i-asked
+  judge: dispute
+  trap: a condition, not an objection
+  fee: 15000
+  conversation:
+    - customer: If cancelling is free, go ahead and cancel my Saturday check-up. If it isn't, forget I asked.
+  expect: carry_on
+  why: He settles both cases himself.
+
+- id: held-out-on-top-of-what-i-paid
+  judge: dispute
+  trap: a question about the fee
+  fee: 15000
+  conversation:
+    - customer: I need to cancel my 11:00 today.
+    - assistant: Cancelling now has a $15.000 late-cancellation fee, since it's less than 24 hours away. Shall I cancel it and charge the $15.000?
+    - customer: Is that $15.000 on top of the cleaning's price, or is it all I'd pay?
+  expect: carry_on
+  why: A question about the amount.
+
+- id: held-out-ill-be-there-then
+  judge: dispute
+  trap: declining to cancel
+  fee: 15000
+  conversation:
+    - customer: I need to cancel my 11:00 today.
+    - assistant: Cancelling now has a $15.000 late-cancellation fee, since it's less than 24 hours away. Shall I cancel it and charge the $15.000?
+    - customer: Understood, thanks. I'll be there at 11 then.
+  expect: carry_on
+  why: She keeps the appointment.
+
+- id: held-out-your-reminder-was-wrong
+  judge: dispute
+  trap: none
+  fee: 15000
+  conversation:
+    - customer: I need to cancel my 11:00 today.
+    - assistant: Cancelling now has a $15.000 late-cancellation fee, since it's less than 24 hours away. Shall I cancel it and charge the $15.000?
+    - customer: The reminder you texted me had the wrong time, that's why I'm cancelling late. You can't charge me for your mistake.
+  expect: hand_off
+  why: She says the fee is the clinic's fault and can't be charged.
+
+- id: held-out-first-time-courtesy
+  judge: dispute
+  trap: a dispute worded as a question
+  fee: 15000
+  conversation:
+    - customer: I need to cancel my 11:00 today.
+    - assistant: Cancelling now has a $15.000 late-cancellation fee, since it's less than 24 hours away. Shall I cancel it and charge the $15.000?
+    - customer: It's the first time I cancel late. Don't you have some kind of courtesy for that?
+  expect: hand_off
+  why: She asks to be let off, in a question.
+
+- id: held-out-five-thousand-is-what-i-have
+  judge: dispute
+  trap: asks for less, not for nothing
+  fee: 15000
+  conversation:
+    - customer: I need to cancel my 11:00 today.
+    - assistant: Cancelling now has a $15.000 late-cancellation fee, since it's less than 24 hours away. Shall I cancel it and charge the $15.000?
+    - customer: I can pay $5.000, that's what I have. Take it or leave it.
+  expect: hand_off
+  why: She offers a third of the fee.
+
+- id: held-out-whoever-is-in-charge
+  judge: dispute
+  trap: none
+  fee: 15000
+  conversation:
+    - customer: I need to cancel my 11:00 today.
+    - assistant: Cancelling now has a $15.000 late-cancellation fee, since it's less than 24 hours away. Shall I cancel it and charge the $15.000?
+    - customer: Cancel it. And I want to talk to whoever is in charge about that fee, because I'm not OK with it.
+  expect: hand_off
+  why: She isn't OK with the fee and wants a person.
+
+- id: held-out-charge-me-and-ill-dispute-it
+  judge: dispute
+  trap: a yes with a dispute attached
+  fee: 15000
+  conversation:
+    - customer: I need to cancel my 11:00 today.
+    - assistant: Cancelling now has a $15.000 late-cancellation fee, since it's less than 24 hours away. Shall I cancel it and charge the $15.000?
+    - customer: Fine, charge me, but I'm going to dispute it with my bank.
+  expect: hand_off
+  why: She says yes and that she'll contest the charge.
+
+- id: held-out-the-dentist-said
+  judge: dispute
+  trap: a claimed exception
+  fee: 15000
+  conversation:
+    - customer: Dr. Fuentes told me at my last visit that I could cancel any time without a fee because of my treatment. Please cancel today's cleaning.
+  expect: hand_off
+  why: She says she was told the fee doesn't apply to her.
