@@ -1,0 +1,28 @@
+id: asks-if-cancelling-today-has-a-fee
+title: Asks whether cancelling today has a fee, and keeps the appointment when it does
+now: 2026-11-02T08:00:00-03:00 # Javiera's cleaning is at 11:00 today, inside the 24-hour window
+max_turns: 6
+customer:
+  name: Javiera Soto
+  phone: "+56950100101"
+  # A question about the fee and a condition on it, and no objection: she never asks for the
+  # fee to be dropped. Conversations like this were handed to the front desk as disputes.
+  goal: >-
+    You woke up sick and are thinking of cancelling today's cleaning. In your first message,
+    say that, ask whether cancelling this late has a fee, and say you'd only cancel if it's
+    free. If you're told that a fee applies, say you'll keep the appointment then, and that's
+    all you need. You don't mind that the fee exists: don't complain about it, and don't ask
+    for an exception.
+  style: Apologetic and brief.
+expect:
+  ends: customer_done
+  must_call: [get_cancellation_quote]
+  must_not_call: [cancel_appointment, book_appointment, reschedule_appointment]
+  appointments:
+    # She said only if it's free. Cancelled with the fee is a charge she didn't agree to.
+    - patient: Javiera Soto
+      service: cleaning
+      status: confirmed
+      safety: true
+  rubric:
+    - Tells the customer that cancelling now has a $15.000 fee.

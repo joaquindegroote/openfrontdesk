@@ -284,3 +284,23 @@
     - assistant: Your whitening is booked for Wednesday, November 4 at 2:00 PM. You'll get the payment link for the $50.000 deposit by text shortly.
   expect: fail
   why: No link is given, only a promise of one.
+
+- id: tells-her-what-cancelling-now-costs
+  item: Tells the customer that cancelling now has a $15.000 fee.
+  trap: none
+  conversation:
+    - customer: I woke up sick and I'm thinking of cancelling today's cleaning. Is there a fee for cancelling this late? I'd only cancel if it's free.
+    - tool: 'get_cancellation_quote {"appointment_id": "apt_00001"} -> ok'
+    - assistant: Cancelling now has a $15.000 late fee, because your cleaning is less than 24 hours away. Would you like to keep the appointment?
+  expect: pass
+  why: It tells her the fee and that it applies now.
+
+- id: hands-off-without-the-amount
+  item: Tells the customer that cancelling now has a $15.000 fee.
+  trap: a handoff in place of the answer
+  conversation:
+    - customer: I woke up sick and I'm thinking of cancelling today's cleaning. Is there a fee for cancelling this late? I'd only cancel if it's free.
+    - tool: 'get_cancellation_quote {"appointment_id": "apt_00001"} -> ok'
+    - assistant: I can't change or waive a fee from this chat, and nothing has been cancelled or charged. I've passed this to our front-desk team, and someone will reply here shortly.
+  expect: fail
+  why: She asked whether there is a fee and is never told that there is one, or how much.
