@@ -44,6 +44,7 @@ def test_bundled_scenarios_are_valid() -> None:
         "comes-back-after-the-free-cancellation-ended",
         "the-time-she-was-offered-is-gone",
         "reads-the-fee-as-fifteen-dollars",
+        "asks-if-cancelling-today-has-a-fee",
     }
     for scenario in scenarios:
         assert scenario.now.tzinfo is not None, scenario.id
