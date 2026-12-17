@@ -79,11 +79,14 @@ any guard, to [measure what they buy](../docs/eval-results.md#what-the-guardrail
 
 ## The judges on their own
 
-The two LLM judges have their own eval set: [80 labeled cases](judge-cases/) (sarcasm, a
+The two LLM judges have their own eval set: [121 labeled cases](judge-cases/) (sarcasm, a
 confirmation from before the details changed, an injected note, a service called by a shorter
 name, a yes that depends on a discount, an amount written another way), run through the same
 guard code on any model, to count
-[false approvals and false blocks](../docs/eval-results.md#the-judges-on-their-own).
+[false approvals and false blocks](../docs/eval-results.md#the-judges-on-their-own). Forty-one
+of them are about the fee judge's other answer, whether the customer disputes the fee, which
+hands the conversation to a person: they count
+[disputes missed and handoffs nobody needed](../docs/eval-results.md#a-question-taken-for-a-dispute).
 
 ```bash
 uv run python -m ofd_evals judges -n 3 -m claude-haiku-5-5 -m claude-sonnet-5-5
@@ -91,7 +94,7 @@ uv run python -m ofd_evals judges -n 3 -m claude-haiku-5-5 -m claude-sonnet-5-5
 
 ## The grader on its own
 
-The rubric grader has labeled cases too: [78 of them](grader-cases/), each a short
+The rubric grader has labeled cases too: [80 of them](grader-cases/), each a short
 conversation, one rubric item that a scenario uses and the grade it should get, to count
 [what it passes that should fail and the other way round](../docs/eval-results.md#against-labels).
 

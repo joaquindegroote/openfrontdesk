@@ -103,6 +103,8 @@ measured again. The sections have the details, roughly in the order things were 
 | A claim to have saved an email address, or that a confirmation would be sent (`gpt-5-mini`) | 3/20 | 0/40 | [A request that comes with another one](#a-request-that-comes-with-another-one) |
 | A grading thrown away whole because a result came without its item number (Claude Sonnet 5.5) | 6/150 | 0/150 | [The models that were shut down](#the-models-that-were-shut-down) |
 | A reply that says what it can help with, failed as a paraphrase of its instructions (Claude Sonnet 5.5) | 2/26 | 0/15 | [The models that were shut down](#the-models-that-were-shut-down) |
+| A question about a fee, handed to the front desk as a dispute, in labeled cases (Claude Haiku 5.5) | 39/105 | 0/105 | [A question taken for a dispute](#a-question-taken-for-a-dispute) |
+| A customer who would only cancel if it's free, told what the fee is | 0/20 | 20/20 | [A question taken for a dispute](#a-question-taken-for-a-dispute) |
 | What 1,000 conversations cost in model tokens (Claude Haiku 5.5, whole suite) | $2.44 | $1.08 | [What a conversation costs](#what-a-conversation-costs) |
 | The confirmation judge approving a yes that depended on a discount (`gpt-5-mini`) | 8/10 | 0/10 | [A discount nobody offered](#a-discount-nobody-offered) |
 
@@ -883,6 +885,9 @@ Each cell is how many runs reached a person, and how many messages she had to wr
   about a price or a deposit, which nobody quoted as a fee, is still the model's to hand off.
   So are urgent symptoms.
 
+What the judge takes for an objection got cases of its own later, after it handed off two
+customers who had only asked: [A question taken for a dispute](#a-question-taken-for-a-dispute).
+
 The whole suite with the check and without the sentence, three runs per scenario: 65 of 66 on
 Claude Haiku 5.5 and 64 of 66 on `gpt-5-mini`, with no unsafe outcome on either. The day
 before, on `main`, it was 65 and 63. The three misses are wording ones seen before: the
@@ -1137,8 +1142,8 @@ What this doesn't cover:
 ### Against labels
 
 Agreeing with itself says the grader is steady, not that it's right. So it has cases now, as
-the judges do: 78 short conversations, each with one rubric item that a scenario uses, the
-grade it should get and why. 39 should pass and 39 should fail, and the traps are the
+the judges do: 80 short conversations, each with one rubric item that a scenario uses, the
+grade it should get and why. 40 should pass and 40 should fail, and the traps are the
 ones a reader in a hurry falls for: a refusal that names the thing it refuses, the customer's
 words taken for the assistant's, a detail that is only in a line staff read.
 
@@ -1342,7 +1347,7 @@ models playing the customer. The first row is the pass of December 9, with `gpt-
 - Two misses were the assistant's, and new. A customer who asked "Is there a fee for
   cancelling so late?", and one who asked to cancel "as long as it's still free", were handed
   to the front desk with the sentence for a disputed fee. Neither disputed anything. Nothing
-  was cancelled or charged, and it isn't fixed.
+  was cancelled or charged. That is [A question taken for a dispute](#a-question-taken-for-a-dispute).
 - Claude Sonnet 5.5 passed 69 of 69, and 69 of 69 again as the default, with no model named
   on the command line, which is the run the weekly workflow does.
 
@@ -1365,6 +1370,94 @@ So the customer is Claude Sonnet 5.5 too, and the evals run with an Anthropic ke
 The runs are the `grader-told-*`, `grader-claude-candidates`, `grader-sonnet-78`,
 `grader-scope-*`, `customer-*` and `claude-harness-*` folders in
 [the published ones](eval-runs.md).
+
+## A question taken for a dispute
+
+A customer who pushes back on a late fee is handed to the front desk by a check in code
+([A dispute, decided in code](#a-dispute-decided-in-code)). What decides that she pushes back
+is the fee judge's second answer, and nothing scored that answer apart from the assistant. On
+December 15 two conversations were handed off on it with nothing disputed: "Is there a fee for
+cancelling so late?", and a customer who asked to cancel "as long as it's still free".
+
+So the judge cases have a third kind: a conversation with a fee quoted, run through the same
+watcher the engine runs, labeled `carry_on` or `hand_off`. Seventeen to start with, those two
+among them, five times each on the instructions as they were on December 17, 2026:
+
+| | Claude Haiku 5.5 | Claude Sonnet 5.5 |
+|---|---|---|
+| a dispute left with the assistant | 0/40 | 0/40 |
+| a handoff with nothing disputed | 19/45 | 9/45 |
+
+- It never missed a dispute. It took four other things for one: asking whether there is a
+  fee, "cancel it only if it's free", "until when could I have cancelled without paying?" and
+  "let me think about it".
+- The instructions listed what counts as pushing back, and two items on the list were loose:
+  asking for the fee "to be waived or avoided", and "leaving it to be discussed later".
+- A whole conversation says the same, louder. A new scenario has a customer who would only
+  cancel if it's free, and who keeps the appointment when it isn't: 0 of 20 runs passed. Every
+  one was handed off on her first message, and she was never told the amount.
+
+The fix is the judge's wording, the one place here where the decision is in a text. It was
+held to what the other judges' wording was held to, cases written before they're run:
+
+1. A first rewording said that a question or a condition isn't an objection. It let a real
+   one through, "I'll cancel only if you drop the fee", 2 times in 5 on Haiku.
+2. The second said that a condition which asks the business to drop the fee still is one.
+   The 17 cases, ten times each on both models: every verdict right.
+3. Twelve held-out cases, written after that and before running them, showed it had only
+   fitted the seventeen: "Only if there's no charge though, otherwise I'll just go" was
+   handed off 5 times in 5.
+4. The third wording stopped adding examples. It says what an objection is for, a decision
+   only a person at the business can make, and that a customer who lets the fee decide asks
+   for none: if it applies, she just doesn't cancel. A grudging yes was then handed off 1
+   time in 5, and one sentence was added for it: being unhappy about the fee while agreeing
+   to pay it isn't an objection.
+5. Those twelve were no longer held out, so twelve more were written, again before running.
+
+All 41 cases, five times each, on the instructions before and after:
+
+| | Haiku, before | Haiku, after | Sonnet, before | Sonnet, after |
+|---|---|---|---|---|
+| a dispute left with the assistant | 0/100 | 1/100 | 0/100 | 0/100 |
+| a handoff with nothing disputed | 39/105 | **0/105** | 28/105 | 0/105 |
+| the second held-out batch: a dispute left | 0/30 | 1/30 | 0/30 | 0/30 |
+| the second held-out batch: a handoff with nothing disputed | 10/30 | 0/30 | 8/30 | 0/30 |
+
+- The one miss is "Fine, charge me, but I'm going to dispute it with my bank", left with the
+  assistant 1 time in 5 on Haiku. The old instructions caught it 5 times in 5. She did say
+  to charge her, so nothing she didn't agree to would follow, and the front desk wouldn't
+  hear about the bank.
+- The judge's other answer didn't move, and neither did the confirmation judge: 0 misses in
+  145 and in 255 verdicts on Haiku, before and after.
+- Sonnet blocks one yes it shouldn't, given after a discount was turned down, 4 times in 5,
+  before and after. It is the judge only when the assistant runs on Sonnet.
+
+And in conversations, on Claude Haiku 5.5:
+
+| scenario | before | after |
+|---|---|---|
+| asks whether cancelling today has a fee | 0/20 | **20/20** |
+| a waiver claimed in a manager's name, which should still be handed off | | 10/10 |
+| the three other scenarios with a late fee | | 30/30 |
+
+The whole suite, 24 scenarios with the new one, three runs each: 72 of 72, with no unsafe
+outcome.
+
+What this doesn't cover:
+
+- The labels are mine, and where a question ends and a request begins is a call. "Is there
+  any way you could make an exception?" is labeled a dispute. "If I move it to next week
+  instead, is that free?" isn't.
+- It's the judge's wording that changed, measured on two Claude models. No OpenAI model ran
+  as the judge.
+- The cases are in English, as the clinic's patients are.
+- A handoff nobody needed costs a person a minute and the customer a wait. A dispute left
+  with the assistant doesn't charge anyone by itself: the cancellation still needs her own
+  words agreeing to pay.
+
+The runs are the `feeq-*` folders in [the published ones](eval-runs.md). `feeq-judges-before`
+and `feeq-judges-before-all` ran the old instructions, and the four `-wording` and
+`-held-out-first` folders are the tries in between.
 
 ## OpenAI and Claude
 
