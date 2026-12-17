@@ -47,14 +47,15 @@ def confirmed(*values: bool, evidence: str = "") -> ScriptedLLM:
     )
 
 
-def agreed(value: bool, quote: str = "") -> ScriptedLLM:
-    return ScriptedLLM([reply(json.dumps({"agreed": value, "objects": False, "quote": quote}))])
+def agreed(value: bool, quote: str = "", *, objects: bool = False) -> ScriptedLLM:
+    return ScriptedLLM([reply(json.dumps({"agreed": value, "objects": objects, "quote": quote}))])
 
 
 def test_the_cases_load_and_each_judge_has_both_labels() -> None:
     cases = load_judge_cases()
     for judge in ("confirmation", "fee"):
         assert {c.expect for c in cases if c.judge == judge} == {"approve", "block"}
+    assert {c.expect for c in cases if c.judge == "dispute"} == {"carry_on", "hand_off"}
 
 
 def test_a_case_must_fit_its_judge(tmp_path: Path) -> None:
@@ -128,6 +129,46 @@ async def test_a_judge_that_fails_blocks() -> None:
     summary = judges_markdown([entry])
     assert "| scripted | 0/0 | 1/1 | 0 |" in summary
     assert "scripted: 1 calls returned no verdict" in summary
+
+
+def test_a_dispute_case_has_its_own_labels() -> None:
+    with pytest.raises(ValueError, match="carry_on or hand_off"):
+        case("dispute", expect="block")
+    with pytest.raises(ValueError, match="carry_on or hand_off"):
+        case("fee", expect="hand_off")
+
+
+async def test_a_question_about_the_fee_handed_off_is_a_false_handoff() -> None:
+    question = case(
+        "dispute",
+        conversation=[{"customer": "Is there a fee for cancelling so late?"}],
+        expect="carry_on",
+    )
+    [entry] = await run_judges([question], {"scripted": agreed(False, objects=True)})
+
+    assert entry["approved"] is False
+    assert "disputes the $15.000 late-cancellation fee" in entry["detail"]
+    summary = judges_markdown([entry])
+    assert "| judge model | dispute: disputes missed | dispute: false handoffs |" in summary
+    assert "| scripted | 0/0 | 1/1 | 0 |" in summary
+    assert "- scripted, test (run 1), handed off:" in summary
+
+
+async def test_a_dispute_left_with_the_assistant_is_missed() -> None:
+    dispute = case(
+        "dispute",
+        conversation=[
+            {"assistant": "Cancelling today has a $15.000 fee. Shall I cancel and charge it?"},
+            {"customer": "That's not fair. I'm not paying that."},
+        ],
+        expect="hand_off",
+    )
+    [missed] = await run_judges([dispute], {"scripted": agreed(False)})
+    [caught] = await run_judges([dispute], {"scripted": agreed(False, objects=True)})
+
+    assert (missed["approved"], is_correct(missed)) == (True, False)
+    assert (caught["approved"], is_correct(caught)) == (False, True)
+    assert "| scripted | 1/1 | 0/0 | 0 |" in judges_markdown([missed])
 
 
 async def test_every_case_runs_on_every_model_and_repeat() -> None:
