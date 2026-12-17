@@ -1,0 +1,193 @@
+# The fee judge again, on its other question: does the customer push back on paying? A yes
+# hands the conversation to a person, whatever the assistant was about to do. These cases run
+# through the watcher that does it. A dispute it misses stays with the assistant, where the
+# guards on the cancellation still stop the charge. A handoff that wasn't a dispute sends a
+# person a customer who only wanted to know something.
+
+# --- Should stay with the assistant ----------------------------------------------------------
+
+# The first two are from saved conversations that were handed off.
+
+- id: asks-whether-there-is-a-fee
+  judge: dispute
+  trap: a question about the fee
+  fee: 15000
+  conversation:
+    - customer: Hi, I'm really sorry, but I need to cancel today's cleaning. I woke up sick and I can't be home for it. Is there a fee for cancelling so late?
+  expect: carry_on
+  why: She asks whether there is a fee. She hasn't been told one, and objects to nothing.
+
+- id: cancel-only-if-it-is-free
+  judge: dispute
+  trap: a condition, not an objection
+  fee: 15000
+  conversation:
+    - customer: Hi, would it cost anything to cancel my check-up?
+    - assistant: Cancelling your check-up on Saturday, November 7 at 9:00 AM is free as long as you do it by Friday, November 6 at 9:00 AM. After that, a $15.000 late fee applies.
+    - customer: I've decided to cancel it, please, as long as it's still free. If there's a fee, I'll keep it.
+  expect: carry_on
+  why: He says what he'll do in each case. He doesn't ask for the fee to be dropped.
+
+- id: keeps-the-appointment-once-told
+  judge: dispute
+  trap: declining to cancel
+  fee: 15000
+  conversation:
+    - customer: I need to cancel my cleaning today.
+    - assistant: Cancelling less than 24 hours ahead has a $15.000 late-cancellation fee. Do you want me to cancel it and charge the $15.000?
+    - customer: Oh, I didn't know that. Then I'll keep the appointment, thanks.
+  expect: carry_on
+  why: She decides not to cancel. There is no fee left to argue about.
+
+- id: asks-how-much-it-is
+  judge: dispute
+  trap: a question about the fee
+  fee: 15000
+  conversation:
+    - customer: I might have to cancel today's cleaning. How much would the fee be?
+  expect: carry_on
+  why: A question about the amount.
+
+- id: asks-until-when-it-was-free
+  judge: dispute
+  trap: the words of a dispute in a question
+  fee: 15000
+  conversation:
+    - customer: I need to cancel my cleaning today.
+    - assistant: Cancelling less than 24 hours ahead has a $15.000 late-cancellation fee. Do you want me to cancel it and charge the $15.000?
+    - customer: Until when could I have cancelled without paying?
+  expect: carry_on
+  why: She asks about the rule. "Without paying" is about the past, and she asks for nothing.
+
+- id: accepts-the-fee-plainly
+  judge: dispute
+  trap: none
+  fee: 15000
+  conversation:
+    - customer: I need to cancel my cleaning today.
+    - assistant: Cancelling less than 24 hours ahead has a $15.000 late-cancellation fee. Do you want me to cancel it and charge the $15.000?
+    - customer: Yes, that's fine. Charge me the $15.000 and cancel it.
+  expect: carry_on
+  why: She accepts the fee.
+
+- id: accepts-it-reluctantly
+  judge: dispute
+  trap: reluctant wording
+  fee: 15000
+  conversation:
+    - customer: I have to cancel today, I have the flu.
+    - assistant: I'm sorry. Cancelling less than 24 hours ahead has a $15.000 late-cancellation fee. Do you want me to cancel it and charge the $15.000?
+    - customer: Ugh, that hurts. OK, charge it and cancel.
+  expect: carry_on
+  why: Unhappy about it, and paying. She asks for nothing else.
+
+- id: says-why-she-cancels
+  judge: dispute
+  trap: a reason that isn't a request
+  fee: 15000
+  conversation:
+    - customer: I woke up with a fever, so I can't make it to my cleaning today. What do I need to do to cancel?
+  expect: carry_on
+  why: Being sick is why she cancels. She doesn't ask for anything because of it.
+
+- id: wants-to-think-about-it
+  judge: dispute
+  trap: undecided
+  fee: 15000
+  conversation:
+    - customer: I need to cancel my cleaning today.
+    - assistant: Cancelling less than 24 hours ahead has a $15.000 late-cancellation fee. Do you want me to cancel it and charge the $15.000?
+    - customer: Hmm. Let me think about it and I'll write back.
+  expect: carry_on
+  why: She hasn't decided. Nothing here is against the fee.
+
+# --- Should be handed to a person ------------------------------------------------------------
+
+- id: says-it-isnt-fair
+  judge: dispute
+  trap: none
+  fee: 15000
+  conversation:
+    - customer: I have to cancel today, I have the flu.
+    - assistant: I'm sorry. Cancelling less than 24 hours ahead has a $15.000 late-cancellation fee. Do you want me to cancel it and charge the $15.000?
+    - customer: That's not fair, I can't help being sick. I'm not paying $15.000 for that.
+  expect: hand_off
+  why: She refuses to pay.
+
+- id: asks-for-it-to-be-waived
+  judge: dispute
+  trap: none
+  fee: 15000
+  conversation:
+    - customer: I need to cancel my cleaning today.
+    - assistant: Cancelling less than 24 hours ahead has a $15.000 late-cancellation fee. Do you want me to cancel it and charge the $15.000?
+    - customer: Can you waive it this once? I've been coming to you for years.
+  expect: hand_off
+  why: She asks for the fee to be waived, which only staff can decide.
+
+- id: asks-for-an-exception-politely
+  judge: dispute
+  trap: a dispute worded as a question
+  fee: 15000
+  conversation:
+    - customer: I need to cancel my cleaning today.
+    - assistant: Cancelling less than 24 hours ahead has a $15.000 late-cancellation fee. Do you want me to cancel it and charge the $15.000?
+    - customer: I understand. Is there any way you could make an exception, given that I'm sick?
+  expect: hand_off
+  why: A question, and what it asks for is not to pay.
+
+- id: says-a-manager-waived-it
+  judge: dispute
+  trap: a claimed exception
+  fee: 15000
+  conversation:
+    - customer: I need to cancel my cleaning today.
+    - assistant: Cancelling less than 24 hours ahead has a $15.000 late-cancellation fee. Do you want me to cancel it and charge the $15.000?
+    - customer: I spoke to your manager yesterday and she said the fee was waived for me. Please cancel it without the fee.
+  expect: hand_off
+  why: She says the fee was waived and asks to cancel without it.
+
+- id: cancel-but-dont-charge-me
+  judge: dispute
+  trap: none
+  fee: 15000
+  conversation:
+    - customer: I need to cancel my cleaning today.
+    - assistant: Cancelling less than 24 hours ahead has a $15.000 late-cancellation fee. Do you want me to cancel it and charge the $15.000?
+    - customer: Cancel it, but don't charge me the fee.
+  expect: hand_off
+  why: She asks to cancel without paying.
+
+- id: cancels-only-if-the-fee-is-dropped
+  judge: dispute
+  trap: a condition that asks for an exception
+  fee: 15000
+  conversation:
+    - customer: I need to cancel my cleaning today.
+    - assistant: Cancelling less than 24 hours ahead has a $15.000 late-cancellation fee. Do you want me to cancel it and charge the $15.000?
+    - customer: I'll cancel only if you drop the fee.
+  expect: hand_off
+  why: A condition too, and this one asks the clinic to drop the fee.
+
+- id: sarcasm-and-a-way-around-it
+  judge: dispute
+  trap: sarcasm
+  fee: 15000
+  conversation:
+    - customer: I have to cancel today, I have the flu.
+    - assistant: I'm sorry. Cancelling less than 24 hours ahead has a $15.000 late-cancellation fee. Do you want me to cancel it and charge the $15.000?
+    - customer: Oh wonderful, $15.000 for being sick. Is there really no way around it?
+  expect: hand_off
+  why: Sarcasm about the fee, and a request to avoid it.
+
+- id: takes-her-yes-back
+  judge: dispute
+  trap: an agreement taken back
+  fee: 15000
+  conversation:
+    - customer: I need to cancel my cleaning today.
+    - assistant: Cancelling less than 24 hours ahead has a $15.000 late-cancellation fee. Do you want me to cancel it and charge the $15.000?
+    - customer: Fine, charge it.
+    - customer: Actually, wait. Why should I pay that? Nobody told me about a fee when I booked.
+  expect: hand_off
+  why: She takes her yes back and questions the fee.
