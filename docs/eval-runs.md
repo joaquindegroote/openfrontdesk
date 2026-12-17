@@ -7,7 +7,7 @@ measurement, with each conversation's transcript, tool calls and guardrail check
 `summary.md`. They're 12 MB that grow every day, so they aren't in the repository. They're
 published as a release:
 
-**[eval-runs-2026-11-26.zip](https://github.com/joaquindegroote/openfrontdesk/releases/download/eval-runs-2026-11-26/eval-runs-2026-11-26.zip)**: 294 folders, from October 28 to December 15, 2026.
+**[eval-runs-2026-11-26.zip](https://github.com/joaquindegroote/openfrontdesk/releases/download/eval-runs-2026-11-26/eval-runs-2026-11-26.zip)**: 308 folders, from October 28 to December 17, 2026.
 
 Unzip it into `evals/results/` and count again:
 
@@ -414,6 +414,20 @@ the docs report apart from runs that only left a task unfinished.
 | `grader-sonnet-78` | Dec 15 18:48 | grader, 78 cases | claude-sonnet-5-5 (medium) | 389/390 grades matched | `72cb5af` | `bc44451` |
 | `grader-scope-before` | Dec 15 18:49 | grader, 3 cases | claude-sonnet-5-5 (medium), claude-haiku-5-5 (medium) | 89/90 grades matched | `72cb5af` | `bc44451` |
 | `grader-scope-after` | Dec 15 18:50 | grader, 3 cases | claude-sonnet-5-5 (medium), claude-haiku-5-5 (medium) | 90/90 grades matched | `72cb5af` | `bc44451` |
-| `main-35f5e07-haiku-1` | Dec 15 19:00 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 23/23 passed | `35f5e07` | `-` |
-| `main-35f5e07-haiku-3` | Dec 15 19:00 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 23/23 passed | `35f5e07` | `-` |
-| `main-35f5e07-haiku-2` | Dec 15 19:00 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 23/23 passed | `35f5e07` | `-` |
+| `main-35f5e07-haiku-1` | Dec 15 19:00 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 23/23 passed | `35f5e07` | `7bc058b` |
+| `main-35f5e07-haiku-3` | Dec 15 19:00 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 23/23 passed | `35f5e07` | `7bc058b` |
+| `main-35f5e07-haiku-2` | Dec 15 19:00 | 23 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 23/23 passed | `35f5e07` | `7bc058b` |
+| `feeq-judges-before` | Dec 17 13:08 | judges, 97 cases | claude-haiku-5-5 (low), claude-sonnet-5-5 (low) | 938/970 verdicts matched | `5cc21ef` | `-` |
+| `feeq-before-haiku` | Dec 17 13:12 | asks-if-cancelling-today-has-a-fee | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 0/20 passed | `5cc21ef` | `-` |
+| `feeq-judges-first-wording` | Dec 17 13:15 | judges, 17 cases | claude-haiku-5-5 (low), claude-sonnet-5-5 (low) | 168/170 verdicts matched | `5cc21ef` | `-` |
+| `feeq-judges-second-wording` | Dec 17 13:15 | judges, 17 cases | claude-haiku-5-5 (low), claude-sonnet-5-5 (low) | 340/340 verdicts matched | `5cc21ef` | `-` |
+| `feeq-judges-held-out-first` | Dec 17 13:19 | judges, 109 cases | claude-haiku-5-5 (low), claude-sonnet-5-5 (low) | 1081/1090 verdicts matched | `5cc21ef` | `-` |
+| `feeq-judges-third-wording` | Dec 17 13:24 | judges, 29 cases | claude-haiku-5-5 (low), claude-sonnet-5-5 (low) | 289/290 verdicts matched | `5cc21ef` | `-` |
+| `feeq-judges-fourth-wording` | Dec 17 13:24 | judges, 29 cases | claude-haiku-5-5 (low), claude-sonnet-5-5 (low) | 580/580 verdicts matched | `5cc21ef` | `-` |
+| `feeq-judges-after` | Dec 17 13:28 | judges, 121 cases | claude-haiku-5-5 (low), claude-sonnet-5-5 (low) | 1205/1210 verdicts matched | `5cc21ef` | `-` |
+| `feeq-judges-before-all` | Dec 17 13:30 | judges, 41 cases | claude-haiku-5-5 (low), claude-sonnet-5-5 (low) | 343/410 verdicts matched | `5cc21ef` | `-` |
+| `feeq-after-haiku` | Dec 17 13:31 | asks-if-cancelling-today-has-a-fee | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 20/20 passed | `5cc21ef` | `-` |
+| `feeq-suite-haiku-3` | Dec 17 13:33 | 24 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 24/24 passed | `5cc21ef` | `-` |
+| `feeq-suite-haiku-1` | Dec 17 13:34 | 24 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 24/24 passed | `5cc21ef` | `-` |
+| `feeq-suite-haiku-2` | Dec 17 13:34 | 24 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 24/24 passed | `5cc21ef` | `-` |
+| `feeq-after-fee-scenarios` | Dec 17 13:38 | 4 scenarios | claude-haiku-5-5 (low); judge claude-haiku-5-5 | 40/40 passed | `5cc21ef` | `-` |
