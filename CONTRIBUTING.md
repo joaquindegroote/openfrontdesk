@@ -9,6 +9,7 @@ in without surprises.
 uv sync
 uv run pytest
 uv run ruff check . && uv run ruff format --check .
+uv run mypy
 cd console && npm install && npm run lint && npm run build
 ```
 
@@ -43,5 +44,6 @@ workers need a Postgres in `OFD_TEST_POSTGRES_URL` and are skipped without it.
 ## Style
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/), with a subject that
-says what changed for whoever uses it. `ruff` formats and lints the Python, `eslint` the console.
+says what changed for whoever uses it. `ruff` formats and lints the Python, `mypy` checks its
+types, and `eslint` covers the console.
 Docs are written in plain sentences, and numbers come with their sample size.

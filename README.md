@@ -152,6 +152,7 @@ cancel: it hands the conversation over, and the front desk gets it with a summar
 ```bash
 uv run pytest            # engine + clinic API: conversations end to end, with a scripted LLM
 uv run ruff check . && uv run ruff format --check .
+uv run mypy              # strict types, on the source of the three Python packages
 cd console && npm run lint && npm run build
 ```
 
