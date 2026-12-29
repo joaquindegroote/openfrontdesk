@@ -69,7 +69,8 @@ class EvalEnvironment:
     @property
     def store(self) -> ClinicStore:
         """The clinic's state, for checking what actually happened."""
-        return self.clinic.state.store
+        store: ClinicStore = self.clinic.state.store
+        return store
 
 
 @asynccontextmanager

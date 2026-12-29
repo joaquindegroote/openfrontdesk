@@ -236,5 +236,6 @@ def latest_quote(events: list[ToolEvent], appointment_id: str) -> dict[str, Any]
             and event.status == "ok"
             and event.arguments.get("appointment_id") == appointment_id
         ):
-            return event.result["quote"]
+            quote: dict[str, Any] = event.result["quote"]
+            return quote
     return None

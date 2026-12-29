@@ -121,7 +121,7 @@ async def run_grader_cases(
 
 
 def is_correct(entry: Entry) -> bool:
-    return entry["passed"] == (entry["expect"] == "pass")
+    return bool(entry["passed"] == (entry["expect"] == "pass"))
 
 
 def grades_markdown(entries: list[Entry]) -> str:
