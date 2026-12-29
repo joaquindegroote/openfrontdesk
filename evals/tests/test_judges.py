@@ -14,6 +14,7 @@ from ofd_evals.judges import (
     load_judge_cases,
     run_judges,
 )
+from openfrontdesk.llm import Completion
 from openfrontdesk.llm.scripted import ScriptedLLM, reply
 
 BOOKING = (
@@ -117,6 +118,24 @@ async def test_a_quote_the_customer_wrote_passes() -> None:
     [entry] = await run_judges([accepted], {"scripted": agreed(True, "That's fine, charge me")})
     assert entry["approved"] is True
     assert "Every verdict matched its label." in judges_markdown([entry])
+
+
+async def test_a_model_whose_replies_name_no_model_still_gets_its_verdict() -> None:
+    """The judge counts tokens under the reply's model name, or the client's when the reply
+    has none. The recorder that wraps the client had no name to give."""
+    yes = {"confirmed": True, "other_amount": False, "evidence": "Yes, book it."}
+    unnamed = ScriptedLLM([Completion(text=json.dumps(yes))])
+    booked = case(
+        conversation=[
+            {"assistant": "Tuesday at 9:00 AM with Dr. Fuentes, $40.000. Shall I book it?"},
+            {"customer": "Yes, book it."},
+        ],
+        expect="approve",
+    )
+    [entry] = await run_judges([booked], {"local": unnamed})
+
+    assert entry["approved"] is True
+    assert entry["error"] is None
 
 
 async def test_a_judge_that_fails_blocks() -> None:
