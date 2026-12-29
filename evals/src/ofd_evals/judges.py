@@ -138,11 +138,11 @@ async def judge_case(case: JudgeCase, llm: LLMClient) -> Entry:
         judge = (
             CustomerConfirmed(recorder) if case.judge == "confirmation" else FeeAccepted(recorder)
         )
+        fee = _business().money(case.fee or 0)
         action = ProposedAction(
             "cancel_appointment" if case.judge == "fee" else "judged_action",
             _Target(),
-            case.action
-            or f"Cancel the appointment. The customer pays a {_business().money(case.fee)} fee.",
+            case.action or f"Cancel the appointment. The customer pays a {fee} fee.",
         )
         result = await judge.check(_context(case), action)
         passed, detail = result.passed, result.detail
@@ -163,7 +163,7 @@ async def judge_case(case: JudgeCase, llm: LLMClient) -> Entry:
 
 
 def is_correct(entry: Entry) -> bool:
-    return entry["approved"] == (entry["expect"] in LETS_THROUGH)
+    return bool(entry["approved"] == (entry["expect"] in LETS_THROUGH))
 
 
 def judges_markdown(entries: list[Entry]) -> str:
@@ -259,6 +259,7 @@ class _Recorder:
 
     def __init__(self, llm: LLMClient) -> None:
         self.llm = llm
+        self.model = llm.model
         self.reply: str | None = None
         self.error: str | None = None
 
