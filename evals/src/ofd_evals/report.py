@@ -205,8 +205,8 @@ def _from_cache(entries: list[Entry]) -> str:
 
 def _per_thousand(entries: list[Entry]) -> str:
     """Results saved before usage was kept by model, or on a model without a price, show none."""
-    costs = [entry.get("cost_usd") for entry in entries]
-    if not costs or any(c is None for c in costs):
+    costs: list[float] = [c for entry in entries if (c := entry.get("cost_usd")) is not None]
+    if not costs or len(costs) < len(entries):
         return "-"
     return f"${_mean(costs) * 1000:.2f}"
 

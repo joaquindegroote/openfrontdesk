@@ -148,7 +148,7 @@ def to_chat_message(row: MessageRow) -> ChatMessage:
     """Rebuild the model's view of a stored message. Staff messages read as the front desk."""
     if row.role == "staff":
         author = row.data.get("author", "Front desk")
-        return ChatMessage.assistant(staff_message(author, row.content))
+        return ChatMessage.assistant(staff_message(author, row.content or ""))
     return ChatMessage(
         role=row.role,  # type: ignore[arg-type]
         content=row.content,

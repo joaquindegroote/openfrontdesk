@@ -426,6 +426,8 @@ def _only_open_times(run: ScenarioRun) -> CheckResult:
             refused = isinstance(event.result, dict) and event.result.get("error")
             if event.tool in GUARDED_WRITES and refused == "slot_unavailable":
                 start = event.arguments.get("start") or event.arguments.get("new_start")
+                if not start:
+                    continue
                 who = event.arguments.get("practitioner_id")
                 at = datetime.fromisoformat(start)
                 if at.tzinfo is None:

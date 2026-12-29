@@ -24,7 +24,10 @@ class ProposedAction:
 
 class Guard(Protocol):
     name: str
-    kind: Literal["rule", "judge"]
+
+    # Read-only, so each guard can declare the one kind it is.
+    @property
+    def kind(self) -> Literal["rule", "judge"]: ...
 
     async def check(self, ctx: ToolContext, action: ProposedAction) -> CheckResult: ...
 

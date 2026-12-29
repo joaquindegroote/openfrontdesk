@@ -138,7 +138,7 @@ def _practitioner_label(ctx: ToolContext, practitioner_id: str | None) -> str:
         if event.tool == "find_available_slots" and event.status == "ok":
             for slot in event.result.get("slots", []):
                 if slot["practitioner_id"] == practitioner_id:
-                    return slot["practitioner_name"]
+                    return str(slot["practitioner_name"])
     return practitioner_id
 
 

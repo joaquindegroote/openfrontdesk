@@ -94,7 +94,8 @@ def create_app(
 
 
 def _service(request: Request) -> ConversationService:
-    return request.app.state.service
+    service: ConversationService = request.app.state.service
+    return service
 
 
 ServiceDep = Annotated[ConversationService, Depends(_service)]
